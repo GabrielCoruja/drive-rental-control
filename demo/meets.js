@@ -30,14 +30,16 @@ const findRegistration = (own, id) => {
 const viewEvent = (own, { categoryIds, ...event }) => ({ ...event, categories: own.categories.filter(({ id }) => categoryIds.includes(id)) });
 const viewRegistration = (own, registration) => ({ ...registration, event: viewEvent(own, findEvent(own, registration.eventId)) });
 
-function readEvent(own, body, now) {
+function readEvent(own, body, now, registrations = 0) {
   const errors = {};
   if (!body?.name || body.name.trim().length < 3) errors.name = 'Name must have at least 3 characters';
   if (!body?.location?.trim()) errors.location = 'Location is required';
   if (!body?.eventDate || Date.parse(body.eventDate) <= now) errors.eventDate = 'Event date must be in the future';
   if (!Number.isInteger(body?.capacity) || body.capacity < 1) errors.capacity = 'Capacity must be at least 1';
-  const categoryIds = (body?.categoryIds ?? []).map(Number).filter((id) => own.categories.some((item) => item.id === id));
+  else if (body.capacity < registrations) errors.capacity = `Capacity must cover the ${registrations} people already registered`;
+  const categoryIds = [...new Set((body?.categoryIds ?? []).map(Number))];
   if (!categoryIds.length) errors.categoryIds = 'At least one category must be provided';
+  else if (!categoryIds.every((id) => own.categories.some((item) => item.id === id))) errors.categoryIds = 'Unknown category';
   if (Object.keys(errors).length) throw new Refusal(400, 'Validation failed', { errors });
   return { name: body.name.trim(), description: body.description?.trim() ?? '', eventDate: body.eventDate, location: body.location.trim(), capacity: body.capacity, categoryIds };
 }
@@ -48,6 +50,7 @@ function register({ own, now, publish }, { params, body }) {
   if (!body?.attendeeName || body.attendeeName.trim().length < 3) errors.attendeeName = 'Name must have at least 3 characters';
   if (!/^\S+@\S+\.\S+$/.test(body?.email ?? '')) errors.email = 'Email must be valid';
   if (Object.keys(errors).length) throw new Refusal(400, 'Validation failed', { errors });
+  if (Date.parse(event.eventDate) <= now) throw new Refusal(409, 'Event already happened');
   if (event.registrations >= event.capacity) throw new Refusal(409, 'Event is full');
   const email = body.email.trim().toLowerCase();
   if (own.registrations.some((item) => item.eventId === event.id && item.email === email && item.status !== 'CANCELLED')) throw new Refusal(409, 'Email already registered for this event');
@@ -67,9 +70,21 @@ function register({ own, now, publish }, { params, body }) {
   own.registrations.unshift(registration);
   own.registrations = own.registrations.slice(0, 40);
   event.registrations += 1;
-  // O e-mail fica só aqui. A Locadora recebe apenas o que precisa para separar o carro.
-  publish('registration.created', { registrationId: registration.id, eventId: event.id, eventName: event.name, date: day(event.eventDate), attendeeName: registration.attendeeName, needsCar, preferredCategory: registration.preferredCategory });
+  announce(event, registration, publish);
   return [201, viewRegistration(own, registration)];
+}
+
+// O e-mail fica só aqui. A Locadora recebe apenas o que precisa para separar o carro.
+const announce = (event, { id, attendeeName, needsCar, preferredCategory }, publish) =>
+  publish('registration.created', { registrationId: id, eventId: event.id, eventName: event.name, date: day(event.eventDate), attendeeName, needsCar, preferredCategory });
+
+/** O encontro mudou de dia: a reserva antiga cai e a Locadora procura um carro para o dia novo. */
+function askAgain(own, event, publish) {
+  own.registrations.filter((item) => item.eventId === event.id && item.needsCar && item.status !== 'CANCELLED').forEach((registration) => {
+    Object.assign(registration, { status: 'WAITING_CAR', car: null, reason: null });
+    publish('registration.cancelled', { registrationId: registration.id });
+    announce(event, registration, publish);
+  });
 }
 
 function unregister({ own, publish }, { params }) {
@@ -86,6 +101,8 @@ const answerCar = (change) => ({ own, publish }, data) => {
   // O carro chegou depois da desistência: avisa de novo, para a reserva cair.
   if (registration?.status === 'CANCELLED' && data.licensePlateId) publish('registration.cancelled', { registrationId: registration.id });
   if (registration?.status !== 'WAITING_CAR') return;
+  // Resposta sobre um dia antigo: o encontro já mudou de data, e a resposta certa ainda vem.
+  if (data.date !== day(findEvent(own, registration.eventId).eventDate)) return;
   Object.assign(registration, change(data));
 };
 
@@ -104,9 +121,11 @@ export default {
       own.events.push(event);
       return [201, viewEvent(own, event)];
     }],
-    ['PUT', '/events/:id', ({ own, now }, { params, body }) => {
+    ['PUT', '/events/:id', ({ own, now, publish }, { params, body }) => {
       const event = findEvent(own, params.id);
-      Object.assign(event, readEvent(own, body, now));
+      const before = day(event.eventDate);
+      Object.assign(event, readEvent(own, body, now, event.registrations));
+      if (day(event.eventDate) !== before) askAgain(own, event, publish);
       return [200, viewEvent(own, event)];
     }],
     ['DELETE', '/events/:id', ({ own, publish }, { params }) => {

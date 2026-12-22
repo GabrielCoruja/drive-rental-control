@@ -206,3 +206,21 @@ test('desistir antes da resposta não deixa peça nem carro presos', async () =>
   assert.equal(stockOf(g.broker.snapshot(), 'STW-35'), 3);
   assert.deepEqual((await g.call('rental', '/reservations')).body, []);
 });
+
+test('o encontro muda de dia: a reserva antiga cai e a Locadora separa um carro para o dia novo', async () => {
+  const g = garage();
+  const event = (await g.call('meets', '/events/2')).body;
+  const { body: ticket } = await g.call('meets', '/events/2/registrations', { method: 'POST', json: { attendeeName: 'Marina', email: 'm@email.com', needsCar: true, preferredCategory: 'van' } });
+  await g.settle();
+  assert.equal((await g.call('meets', `/registrations/${ticket.id}`)).body.car.name, 'Kombi');
+
+  const change = (json) => g.call('meets', '/events/2', { method: 'PUT', json: { ...event, categoryIds: [3], ...json } });
+  assert.deepEqual((await change({ capacity: 10 })).body.errors, { capacity: 'Capacity must cover the 65 people already registered' });
+  const later = `${new Date(Date.parse(event.eventDate) + 7 * 86_400_000).toISOString().slice(0, 10)}T09:00:00`;
+  assert.equal((await change({ eventDate: later })).status, 200);
+  assert.equal((await g.call('meets', `/registrations/${ticket.id}`)).body.status, 'WAITING_CAR');
+  await g.settle();
+  assert.equal((await g.call('meets', `/registrations/${ticket.id}`)).body.car.name, 'Kombi');
+  const reservations = (await g.call('rental', '/reservations')).body;
+  assert.deepEqual(reservations.map(({ date }) => date), [later.slice(0, 10)]);
+});
