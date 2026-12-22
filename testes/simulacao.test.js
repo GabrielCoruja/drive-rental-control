@@ -73,7 +73,8 @@ test('pedido sem resposta vence, e a Oficina devolve a peça quando volta', asyn
   const order = await buy(g, [{ sku: 'STW-35', quantity: 2 }]);
   g.advance(11 * 60_000);
   await g.settle();
-  assert.equal((await g.call('store', `/orders/${order.body.id}`)).body.status, 'CANCELLED');
+  const cancelled = (await g.call('store', `/orders/${order.body.id}`)).body;
+  assert.deepEqual([cancelled.status, cancelled.cancelReason], ['CANCELLED', 'timeout']);
   await g.broker.setPower('workshop', true);
   await g.settle();
   assert.equal(stockOf(g.broker.snapshot(), 'STW-35'), 3);
@@ -97,6 +98,8 @@ test('o mesmo pedido enviado duas vezes vira um só', async () => {
   const first = await buy(g, [{ sku: 'KEY-OWL', quantity: 1 }], { headers });
   const second = await buy(g, [{ sku: 'KEY-OWL', quantity: 1 }], { headers });
   assert.equal(first.body.id, second.body.id);
+  assert.equal(first.body.code, `GC-${first.body.id.slice(0, 5).toUpperCase()}`);
+  assert.equal((await buy(g, [{ sku: 'KEY-OWL', quantity: 2 }], { headers })).status, 409);
   await g.settle();
   assert.equal(stockOf(g.broker.snapshot(), 'KEY-OWL'), 39);
 });

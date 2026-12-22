@@ -41,8 +41,11 @@ function totals(subtotal, code) {
 const REQUIRED = ['name', 'email', 'cep', 'address', 'city', 'payment'];
 
 function createOrder({ own, now, publish }, { body, headers }) {
+  // A mesma chave devolve o mesmo pedido. Com outro conteúdo, é erro de quem chamou.
   const key = headers['idempotency-key'];
+  const request = JSON.stringify(body);
   const repeated = key && own.orders.find((order) => order.idempotencyKey === key);
+  if (repeated && repeated.request !== request) throw new Refusal(409, 'Esta chave já foi usada em outro pedido');
   if (repeated) return [202, view(repeated)];
 
   const items = Array.isArray(body?.items) ? body.items : [];
@@ -60,12 +63,14 @@ function createOrder({ own, now, publish }, { body, headers }) {
   const couponCode = body.couponCode ? String(body.couponCode).trim().toUpperCase() : null;
   if (couponCode && !COUPONS[couponCode]) throw new Refusal(400, 'Cupom inválido');
 
-  own.nextOrder += 1;
+  const id = newId();
   const order = {
-    id: newId(),
-    code: `GC-${own.nextOrder}`,
+    id,
+    code: `GC-${id.slice(0, 5).toUpperCase()}`,
     idempotencyKey: key ?? null,
+    request,
     status: 'PENDING',
+    cancelReason: null,
     createdAt: new Date(now).toISOString(),
     updatedAt: new Date(now).toISOString(),
     couponCode,
@@ -80,7 +85,7 @@ function createOrder({ own, now, publish }, { body, headers }) {
   return [202, view(order)];
 }
 
-const view = ({ idempotencyKey, ...order }) => order;
+const view = ({ idempotencyKey, request, ...order }) => order;
 const findOrder = (own, id) => {
   const order = own.orders.find((item) => item.id === id);
   if (!order) throw new Refusal(404, 'Pedido não encontrado');
@@ -88,7 +93,7 @@ const findOrder = (own, id) => {
 };
 
 function cancel(order, { now, publish }, reason) {
-  Object.assign(order, { status: 'CANCELLED', updatedAt: new Date(now).toISOString() });
+  Object.assign(order, { status: 'CANCELLED', cancelReason: reason, updatedAt: new Date(now).toISOString() });
   publish('order.cancelled', { orderId: order.id, reason });
 }
 
@@ -96,7 +101,7 @@ function cancel(order, { now, publish }, reason) {
 const settle = (status) => ({ own, now, publish }, { orderId, missing = [] }) => {
   const order = own.orders.find((item) => item.id === orderId);
   // A resposta chegou depois do cancelamento: avisa de novo, para a peça voltar à gaveta.
-  if (order?.status === 'CANCELLED' && status === 'CONFIRMED') publish('order.cancelled', { orderId, reason: 'customer' });
+  if (order?.status === 'CANCELLED' && status === 'CONFIRMED') publish('order.cancelled', { orderId, reason: order.cancelReason });
   if (order?.status !== 'PENDING') return;
   Object.assign(order, {
     status,
@@ -133,7 +138,6 @@ export default {
   ],
 
   seed: () => ({
-    nextOrder: 1040,
     products: PRODUCTS.map(([sku, name, description, priceCents, category, rating, available]) => ({ sku, name, description, priceCents, category, rating, available })),
     orders: [],
   }),
