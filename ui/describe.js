@@ -6,7 +6,7 @@ export const CATEGORY_NAME = { compact: 'compacto', sedan: 'sedã', coupe: 'cup�
 
 const PART_NAME = {
   'BAT-MOD': 'módulo de bateria', 'MOT-120': 'motor elétrico', 'CHG-CBL': 'cabo de recarga', 'LGT-LED': 'farol de LED',
-  'BRK-PAD': 'pastilhas de freio', 'BRK-DSC': 'disco de freio', 'CLN-FLD': 'fluido de arrefecimento', 'CAB-FLT': 'filtro de cabine',
+  'BRK-PAD': 'jogo de pastilhas', 'BRK-DSC': 'disco de freio', 'CLN-FLD': 'fluido de arrefecimento', 'CAB-FLT': 'filtro de cabine',
   'WHL-15': 'roda aro 15', 'SUS-KIT': 'par de amortecedores', 'STW-35': 'volante', 'KEY-OWL': 'chaveiro da coruja',
 };
 // Como a gente fala: a Kombi e a Brasília, o Fusca e o Opala.

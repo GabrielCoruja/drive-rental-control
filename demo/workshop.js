@@ -12,7 +12,7 @@ const PARTS = [
   ['MOT-120', 'Motor elétrico 120 cv', 'eletrica', 'A2', 1_290_000, 1, 1],
   ['CHG-CBL', 'Cabo de recarga 5 m', 'eletrica', 'A3', 89_900, 9, 3],
   ['LGT-LED', 'Farol redondo de LED', 'acessorios', 'A4', 64_900, 5, 2],
-  ['BRK-PAD', 'Pastilhas de freio', 'freios', 'B1', 21_990, 6, 4],
+  ['BRK-PAD', 'Jogo de pastilhas', 'freios', 'B1', 21_990, 6, 4],
   ['BRK-DSC', 'Disco de freio ventilado', 'freios', 'B2', 38_900, 5, 2],
   ['CLN-FLD', 'Fluido de arrefecimento 1 L', 'revisao', 'B3', 5_990, 14, 6],
   ['CAB-FLT', 'Filtro de cabine', 'revisao', 'B4', 4_590, 3, 4],

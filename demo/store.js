@@ -12,7 +12,7 @@ const PRODUCTS = [
   ['MOT-120', 'Motor elétrico 120 cv', 'Motor síncrono com inversor integrado, 230 Nm desde a largada. Encaixa no câmbio original.', 1_290_000, 'eletrica', 4.8, 1],
   ['CHG-CBL', 'Cabo de recarga 5 m', 'Tipo 2, 7,4 kW, com trava e capa de borracha para chuva.', 89_900, 'eletrica', 4.7, 9],
   ['LGT-LED', 'Farol redondo de LED', 'Sete polegadas, luz de 6.000 K e aro de posição. Par com chicote pronto.', 64_900, 'acessorios', 4.8, 5],
-  ['BRK-PAD', 'Pastilhas de freio', 'Composto de cerâmica, pouco pó e silêncio na frenagem. Jogo dianteiro.', 21_990, 'freios', 4.6, 6],
+  ['BRK-PAD', 'Jogo de pastilhas', 'Freio dianteiro em composto de cerâmica: pouco pó e silêncio na frenagem.', 21_990, 'freios', 4.6, 6],
   ['BRK-DSC', 'Disco de freio ventilado', 'Furado e ranhurado, 280 mm. Vendido por unidade.', 38_900, 'freios', 4.7, 5],
   ['CLN-FLD', 'Fluido de arrefecimento 1 L', 'Baixa condutividade, próprio para bateria e inversor.', 5_990, 'revisao', 4.5, 14],
   ['CAB-FLT', 'Filtro de cabine', 'Carvão ativado contra pó, pólen e cheiro de estrada.', 4_590, 'revisao', 4.4, 3],
