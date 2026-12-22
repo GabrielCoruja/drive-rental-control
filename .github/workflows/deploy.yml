@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event.repository.has_pages # só publica depois que o Pages for ligado no repositório
     runs-on: ubuntu-latest
     environment:
       name: github-pages

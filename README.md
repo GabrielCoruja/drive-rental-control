@@ -1,6 +1,6 @@
 # 🚗 Locadora da Garagem Coruja
 
-[![CI](https://github.com/GabrielCoruja/garagem-locadora/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielCoruja/garagem-locadora/actions/workflows/ci.yml)
+[![CI](https://github.com/GabrielCoruja/drive-rental-control/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielCoruja/drive-rental-control/actions/workflows/ci.yml)
 ![Node.js](https://img.shields.io/badge/Node.js-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Express](https://img.shields.io/badge/Express_5-000000?style=flat-square&logo=express&logoColor=white)
@@ -10,7 +10,7 @@
 
 Dez clássicos brasileiros convertidos para elétricos, um pátio visto de cima e uma API em Node.js que sabe quem está com qual carro.
 
-A Locadora é um dos quatro sistemas da [Garagem Coruja](https://github.com/GabrielCoruja/garagem-central). Cada um tem o próprio servidor e o próprio banco, e eles só conversam por mensagens no RabbitMQ.
+A Locadora é um dos quatro sistemas da [Garagem Coruja](https://github.com/GabrielCoruja/GabrielCoruja.github.io/tree/main/garagem-central). Cada um tem o próprio servidor e o próprio banco, e eles só conversam por mensagens no RabbitMQ.
 
 **Abra a demonstração: https://gabrielcoruja.github.io/garagem-locadora/**
 
@@ -49,8 +49,8 @@ O formato das mensagens é o [CloudEvents](https://cloudevents.io/), e os testes
 Com Docker:
 
 ```sh
-git clone https://github.com/GabrielCoruja/garagem-locadora.git
-cd garagem-locadora
+git clone https://github.com/GabrielCoruja/drive-rental-control.git
+cd drive-rental-control
 docker compose up --build
 ```
 
@@ -60,7 +60,7 @@ docker compose up --build
 | http://localhost:3001 | API |
 | http://localhost:15672 | Painel do RabbitMQ (guest, guest) |
 
-Para ver os quatro sistemas conversando, use o [garagem-central](https://github.com/GabrielCoruja/garagem-central), que sobe todos juntos.
+Para ver os quatro sistemas conversando, use a [central](https://github.com/GabrielCoruja/GabrielCoruja.github.io/tree/main/garagem-central), que sobe todos juntos.
 
 <details>
   <summary>Sem Docker, com SQLite</summary>

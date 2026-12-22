@@ -1,5 +1,5 @@
 # Sobe só a Locadora, com o banco e o RabbitMQ dela.
-# Para os quatro sistemas juntos, use o repositório garagem-central.
+# Para os quatro sistemas juntos, use a central: https://github.com/GabrielCoruja/GabrielCoruja.github.io/tree/main/garagem-central
 services:
   frontend:
     build: frontend
