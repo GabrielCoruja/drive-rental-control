@@ -137,8 +137,8 @@ export function App({ dare = isDare }: { dare?: boolean }) {
       </div>
 
       <section className="history">
-        <h2 className="subtitulo">Movimento</h2>
-        <div className="history__scroll">
+        <h2 className="subtitulo" id="history-title">Movimento</h2>
+        <div className="history__scroll" role="region" aria-labelledby="history-title" tabIndex={0}>
           <table>
             <thead><tr><th>Carro</th><th>Motorista</th><th>Saiu</th><th>Voltou</th><th>Rodou</th></tr></thead>
             <tbody>
