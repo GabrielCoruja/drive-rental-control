@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dois sistemas lado a lado, Garagem Coruja</title>
+    <meta name="description" content="Trabalhe em um sistema e veja o outro reagir na hora." />
+    <meta name="theme-color" content="#05070f" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="stylesheet" href="https://gabrielcoruja.github.io/ninho/ninho.css" />
+    <script src="../config.js"></script>
+    <style>
+      @layer pagina {
+        body { height: 100dvh; display: grid; grid-template-rows: auto 1fr; background: #05070f; }
+        header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 8px 18px; }
+        header p { font-size: .9688rem; }
+        main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 10px 10px; min-height: 0; }
+        section { display: grid; grid-template-rows: auto 1fr; min-height: 0; border-radius: 18px; overflow: hidden; background: #11172f; }
+        .seletor { margin: 6px; justify-self: start; }
+        iframe { width: 100%; height: 100%; border: 0; background: #0b1658; }
+        @media (max-width: 820px) { main { grid-template: 1fr 1fr / 1fr; } }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <p>Trabalhe em um lado e veja o outro reagir, sem recarregar.</p>
+      <a href="../">Voltar para a central</a>
+    </header>
+    <main></main>
+    <script type="module">
+      import { SYSTEM_NAME } from '../ui/describe.js';
+      import { links } from '../ui/source.js';
+
+      const chosen = new URLSearchParams(location.search);
+      const names = Object.keys(SYSTEM_NAME);
+      const sides = [['a', 'store'], ['b', 'workshop']].map(([key, usual]) => ({ key, name: names.includes(chosen.get(key)) ? chosen.get(key) : usual }));
+      document.querySelector('main').innerHTML = sides.map(({ key, name }) => `
+        <section aria-label="Lado ${key === 'a' ? 'esquerdo' : 'direito'}">
+          <fieldset class="seletor"><legend class="so-leitor">Sistema deste lado</legend>
+            ${names.map((item) => `<label><input type="radio" name="${key}" value="${item}" ${item === name ? 'checked' : ''} /><span>${SYSTEM_NAME[item]}</span></label>`).join('')}
+          </fieldset>
+          <iframe title="${SYSTEM_NAME[name]}" src="${links[name]}"></iframe>
+        </section>`).join('');
+      document.addEventListener('change', ({ target }) => {
+        const frame = target.closest('section').querySelector('iframe');
+        frame.src = links[target.value];
+        frame.title = SYSTEM_NAME[target.value];
+        chosen.set(target.name, target.value);
+        history.replaceState(null, '', `?${chosen}`);
+      });
+    </script>
+  </body>
+</html>

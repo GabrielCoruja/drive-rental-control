@@ -1,0 +1,127 @@
+# A garagem inteira: RabbitMQ, central e os quatro sistemas, cada um montado a partir do próprio repositório.
+#   docker compose up --build
+# Central em http://localhost:3000. Painel do RabbitMQ em http://localhost:15672 (guest, guest).
+# Para usar pastas da sua máquina no lugar do GitHub: docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
+name: garagem-coruja
+
+x-api: &api
+  restart: unless-stopped
+  depends_on: &ready
+    central: { condition: service_healthy }
+    mysql: { condition: service_healthy }
+    postgres: { condition: service_healthy }
+
+services:
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    hostname: rabbitmq # o RabbitMQ guarda as filas pelo nome da máquina
+    ports: ["5672:5672", "15672:15672"]
+    volumes: ["rabbitmq:/var/lib/rabbitmq"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      retries: 30
+
+  # Sobe antes dos outros porque declara as filas de todos: nenhum recado se perde na primeira partida.
+  central:
+    build: .
+    restart: unless-stopped
+    ports: ["3000:3000"]
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+    volumes: ["mysql:/var/lib/mysql", "./docker/mysql.sql:/docker-entrypoint-initdb.d/bancos.sql:ro"]
+    healthcheck:
+      # Só responde nesta porta depois de criar os bancos
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ppassword"]
+      interval: 5s
+      retries: 40
+
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: password
+    volumes: ["postgres:/var/lib/postgresql", "./docker/postgres.sql:/docker-entrypoint-initdb.d/bancos.sql:ro"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d store"]
+      interval: 5s
+      retries: 40
+
+  # ---------- Locadora ----------
+  locadora-api:
+    <<: *api
+    build: ${LOCADORA:-https://github.com/GabrielCoruja/garagem-locadora.git#main}:backend
+    ports: ["3001:3001"]
+    environment:
+      DB_HOST: mysql
+      DB_USER: locadora
+      DB_PASSWORD: locadora
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+  locadora-tela:
+    build: ${LOCADORA:-https://github.com/GabrielCoruja/garagem-locadora.git#main}:frontend
+    ports: ["8081:80"]
+    environment:
+      GARAGEM_CONFIG: '{"api":"http://localhost:3001","central":"http://localhost:3000/"}'
+
+  # ---------- Oficina ----------
+  oficina-api:
+    <<: *api
+    build: ${OFICINA:-https://github.com/GabrielCoruja/garagem-oficina.git#main}:backend
+    ports: ["3002:3002"]
+    environment:
+      SPRING_PROFILE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/workshop
+      SPRING_DATASOURCE_USERNAME: oficina
+      SPRING_DATASOURCE_PASSWORD: oficina
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      JWT_SECRET: segredo-so-para-rodar-na-sua-maquina
+  oficina-tela:
+    build: ${OFICINA:-https://github.com/GabrielCoruja/garagem-oficina.git#main}:frontend
+    ports: ["8082:80"]
+    environment:
+      GARAGEM_CONFIG: '{"api":"http://localhost:3002","central":"http://localhost:3000/"}'
+
+  # ---------- Loja ----------
+  loja-api:
+    <<: *api
+    build: ${LOJA:-https://github.com/GabrielCoruja/garagem-loja.git#main}:backend
+    ports: ["3003:3003"]
+    environment:
+      SPRING_PROFILE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/store
+      SPRING_DATASOURCE_USERNAME: loja
+      SPRING_DATASOURCE_PASSWORD: loja
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+  loja-tela:
+    build: ${LOJA:-https://github.com/GabrielCoruja/garagem-loja.git#main}:frontend
+    ports: ["8083:80"]
+    environment:
+      GARAGEM_CONFIG: '{"api":"http://localhost:3003","central":"http://localhost:3000/"}'
+
+  # ---------- Encontros ----------
+  encontros-api:
+    <<: *api
+    build: ${ENCONTROS:-https://github.com/GabrielCoruja/garagem-encontros.git#main}:backend
+    ports: ["3004:3004"]
+    environment:
+      SPRING_PROFILE: prod
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/meets
+      SPRING_DATASOURCE_USERNAME: encontros
+      SPRING_DATASOURCE_PASSWORD: encontros
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+  encontros-tela:
+    build: ${ENCONTROS:-https://github.com/GabrielCoruja/garagem-encontros.git#main}:frontend
+    ports: ["8084:80"]
+    environment:
+      GARAGEM_CONFIG: '{"api":"http://localhost:3004","central":"http://localhost:3000/"}'
+
+volumes:
+  rabbitmq:
+  mysql:
+  postgres:

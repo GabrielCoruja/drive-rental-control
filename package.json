@@ -10,10 +10,16 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test testes/*.test.js"
+    "start": "node servidor/index.mjs",
+    "test": "node --test testes/*.test.js",
+    "test:ponta-a-ponta": "node testes/ponta-a-ponta.mjs"
   },
   "devDependencies": {
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1"
+  },
+  "dependencies": {
+    "amqplib": "^2.4.4",
+    "express": "^5.3.0"
   }
 }

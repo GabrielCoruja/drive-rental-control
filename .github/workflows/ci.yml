@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # Os quatro sistemas mudam sozinhos. Uma vez por semana, confere se ainda se entendem.
+  schedule:
+    - cron: "17 9 * * 1"
+
+jobs:
+  rules:
+    name: Contratos, demonstração e diário
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  garage:
+    name: Os quatro sistemas de ponta a ponta
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Subir a garagem inteira
+        run: docker compose up --build --detach
+      - name: Nove cenas com tudo de verdade
+        run: node testes/ponta-a-ponta.mjs
+      - name: O que cada sistema escreveu
+        if: failure()
+        run: docker compose ps --all; docker compose logs --tail 60 central locadora-api oficina-api loja-api encontros-api

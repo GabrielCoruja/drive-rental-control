@@ -27,7 +27,11 @@ async function liveSource() {
     const response = await fetch(`${api}state`);
     if (response.ok) { state = await response.json(); listeners.forEach((listener) => listener()); }
   };
-  const post = (path) => fetch(`${api}${path}`, { method: 'POST' }).then(refresh);
+  const post = async (path) => {
+    const response = await fetch(`${api}${path}`, { method: 'POST' });
+    if (!response.ok) throw new Error(`A central respondeu ${response.status}`);
+    await refresh();
+  };
   await refresh();
   new EventSource(`${api}stream`).addEventListener('message', refresh);
   return {
@@ -36,6 +40,7 @@ async function liveSource() {
     subscribe: (listener) => { listeners.add(listener); return () => listeners.delete(listener); },
     retryDead: (name) => post(`dead/${name}/retry`),
     dropDead: (name) => post(`dead/${name}/drop`),
+    sendBrokenMessage: () => post('broken'),
   };
 }
 

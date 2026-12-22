@@ -1,0 +1,10 @@
+# Monta os sistemas a partir das pastas vizinhas desta, para quem clonou os cinco repositórios.
+services:
+  locadora-api: { build: ../garagem-locadora/backend }
+  locadora-tela: { build: ../garagem-locadora/frontend }
+  oficina-api: { build: ../garagem-oficina/backend }
+  oficina-tela: { build: ../garagem-oficina/frontend }
+  loja-api: { build: ../garagem-loja/backend }
+  loja-tela: { build: ../garagem-loja/frontend }
+  encontros-api: { build: ../garagem-encontros/backend }
+  encontros-tela: { build: ../garagem-encontros/frontend }

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Central da coruja, Garagem Coruja</title>
+    <meta name="description" content="Quatro sistemas que só se falam por mensagem. Desligue um, veja a fila encher, ligue de novo e veja tudo andar." />
+    <meta name="theme-color" content="#05070f" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="https://gabrielcoruja.github.io/ninho/ninho.css" />
+    <link rel="stylesheet" href="./painel/painel.css" />
+    <!-- Vazio na demonstração. No Docker, o servidor da central escreve aqui os endereços das APIs. -->
+    <script src="./config.js"></script>
+    <script type="module" src="./ui/garage-ui.js"></script>
+    <script type="module" src="./painel/painel.js"></script>
+  </head>
+  <body>
+    <garage-bar current="central"></garage-bar>
+    <main class="page">
+      <div class="head">
+        <h1 class="cartaz">A garagem, recado a recado</h1>
+        <p class="abre">Quatro sistemas, cada um com o próprio servidor e o próprio banco. Nenhum fala direto com o outro: todo recado passa pela coruja, e quem está desligado recebe depois.</p>
+      </div>
+
+      <section class="map" aria-label="Sistemas e filas">
+        <svg class="tubes" aria-hidden="true"></svg>
+        <div class="owl" aria-hidden="true"><img src="./painel/coruja.webp" alt="" width="640" height="996" /></div>
+        <div class="acts" role="group" aria-label="Faça uma história acontecer">
+          <button type="button" class="botao" data-act="sell">Vender uma peça</button>
+          <button type="button" class="botao" data-act="return">Devolver um carro</button>
+          <button type="button" class="botao" data-act="join">Inscrever alguém</button>
+          <button type="button" class="botao botao--vidro" data-act="broken">Recado estragado</button>
+        </div>
+        <p class="news" role="status"></p>
+      </section>
+
+      <div class="below">
+        <section aria-labelledby="stories-title">
+          <div class="below__head">
+            <h2 class="titulo" id="stories-title">O que aconteceu</h2>
+            <p>Cada bloco é uma conversa inteira. Toque em um recado para ver a mensagem como ela viaja na fila.</p>
+          </div>
+          <ol class="stories"></ol>
+          <p class="stories__none">Nada ainda. Use um dos botões da coruja, ou abra um sistema e trabalhe nele.</p>
+        </section>
+        <aside>
+          <section class="errors tela" aria-labelledby="errors-title">
+            <h2 class="subtitulo" id="errors-title">Fila de erros</h2>
+            <p class="errors__none">Vazia. Um recado só vem parar aqui depois de falhar três vezes.</p>
+            <ul></ul>
+          </section>
+          <section class="how">
+            <h2 class="subtitulo">Como nada se perde</h2>
+            <dl>
+              <div><dt>Caixa de saída</dt><dd>O recado é gravado no banco junto com a mudança que o causou. Se a fila estiver fora do ar, ele espera lá.</dd></div>
+              <div><dt>Fila de cada um</dt><dd>Com o sistema desligado, os recados esperam no RabbitMQ, em ordem.</dd></div>
+              <div><dt>Sem repetição</dt><dd>Quem recebe anota o número do recado. A segunda cópia é ignorada.</dd></div>
+              <div><dt>Três tentativas</dt><dd>Falhou, espera cinco segundos e tenta de novo. Depois da terceira, vai para a fila de erros, sem travar os outros.</dd></div>
+            </dl>
+            <p><a class="side-link" href="./lado-a-lado/">Abrir dois sistemas lado a lado</a></p>
+            <p class="only-demo"><button type="button" class="link" data-act="reset">Recomeçar a demonstração do zero</button></p>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="foot">
+        <p>Painel em JavaScript puro, servidor em Node.js, RabbitMQ e Docker. <a href="https://github.com/GabrielCoruja/garagem-central">Código no GitHub</a></p>
+        <p>Um projeto de <a href="https://gabrielcoruja.github.io/">Gabriel Dalseco</a></p>
+      </footer>
+    </main>
+  </body>
+</html>
