@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Locadora, Garagem Coruja</title>
+    <meta name="description" content="O pátio de uma locadora de clássicos elétricos, visto de cima. Entregue a chave, receba o carro de volta e veja a Oficina e os Encontros reagirem." />
+    <meta name="theme-color" content="#05070f" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="https://gabrielcoruja.github.io/ninho/ninho.css" />
+    <!-- Endereços da API e da central. Sem API, a página roda em modo demonstração. -->
+    <script src="./config.js"></script>
+    <script type="module" src="https://gabrielcoruja.github.io/garagem-central/ui/garage-ui.js"></script>
+  </head>
+  <body>
+    <garage-bar current="rental"></garage-bar>
+    <div id="root"></div>
+    <noscript>Esta página precisa de JavaScript para mostrar o pátio.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

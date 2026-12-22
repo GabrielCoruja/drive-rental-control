@@ -1,32 +1,45 @@
+# Sobe só a Locadora, com o banco e o RabbitMQ dela.
+# Para os quatro sistemas juntos, use o repositório garagem-central.
 services:
+  frontend:
+    build: frontend
+    ports: ["8081:80"]
+    environment:
+      GARAGEM_CONFIG: '{"api":"http://localhost:3001","central":"https://gabrielcoruja.github.io/garagem-central/"}'
+    depends_on:
+      backend:
+        condition: service_healthy
+
   backend:
-    container_name: rental_car_backend
-    build: .
-    ports:
-      - 3001:3001
+    build: backend
+    ports: ["3001:3001"]
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: password
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
     depends_on:
       db:
         condition: service_healthy
-    environment:
-      - PORT=3001
-      - DB_USER=root
-      - DB_PASS=password
-      - DB_HOST=db
-      - DB_PORT=3306
-    healthcheck:
-      test: ["CMD", "lsof", "-t", "-i:3001"] # Port for backend
-      timeout: 10s
-      retries: 5
+      rabbitmq:
+        condition: service_healthy
 
   db:
     image: mysql:8.4
-    container_name: rental_car_db
-    restart: always
-    ports:
-      - 3306:3306
     environment:
-      - MYSQL_ROOT_PASSWORD=password
+      MYSQL_ROOT_PASSWORD: password
+    volumes: ["db:/var/lib/mysql"]
     healthcheck:
-      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost"] # wait database to start
-      timeout: 10s
-      retries: 5
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ppassword"]
+      interval: 5s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  db:
