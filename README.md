@@ -10,7 +10,7 @@
 
 Dez clássicos brasileiros convertidos para elétricos, um pátio visto de cima e uma API em Node.js que sabe quem está com qual carro.
 
-A Locadora é um dos quatro sistemas da [Garagem Coruja](https://github.com/GabrielCoruja/GabrielCoruja.github.io/tree/main/garagem-central). Cada um tem o próprio servidor e o próprio banco, e eles só conversam por mensagens no RabbitMQ.
+A Locadora é um dos quatro sistemas da [Garagem Coruja](https://github.com/GabrielCoruja/garagem-central). Cada um tem o próprio servidor e o próprio banco, e eles só conversam por mensagens no RabbitMQ.
 
 **Abra a demonstração: https://gabrielcoruja.github.io/garagem-locadora/**
 
@@ -60,7 +60,7 @@ docker compose up --build
 | http://localhost:3001 | API |
 | http://localhost:15672 | Painel do RabbitMQ (guest, guest) |
 
-Para ver os quatro sistemas conversando, use a [central](https://github.com/GabrielCoruja/GabrielCoruja.github.io/tree/main/garagem-central), que sobe todos juntos.
+Para ver os quatro sistemas conversando, use a [central](https://github.com/GabrielCoruja/garagem-central), que sobe todos juntos.
 
 <details>
   <summary>Sem Docker, com SQLite</summary>
