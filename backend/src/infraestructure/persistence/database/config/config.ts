@@ -11,6 +11,8 @@ const configMySQL: CliOptions = {
   host: process.env.DB_HOST || 'localhost',
   port: Number(process.env.DB_PORT) || 3306,
   dialect: process.env.DIALECT as Dialect || 'mysql',
+  // Sem TLS, o MySQL manda a chave que cifra a senha. Aceitar essa chave só é seguro em uma rede sua, como a do Docker.
+  dialectOptions: { allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY === 'true' },
   logging: false,
   seederStorage: 'sequelize',
 };

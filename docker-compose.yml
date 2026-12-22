@@ -16,6 +16,7 @@ services:
     environment:
       DB_HOST: db
       DB_PASSWORD: password
+      DB_ALLOW_PUBLIC_KEY: "true"
       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
     depends_on:
       db:
