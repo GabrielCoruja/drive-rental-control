@@ -2,12 +2,18 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [central-teste]
   pull_request:
   workflow_dispatch:
   # Os quatro sistemas mudam sozinhos. Uma vez por semana, confere se ainda se entendem.
   schedule:
     - cron: "17 9 * * 1"
+
+env:
+  LOCADORA: https://github.com/GabrielCoruja/drive-rental-control.git#garagem
+  OFICINA: https://github.com/GabrielCoruja/java-spring-ecommerce-api.git#garagem
+  LOJA: https://github.com/GabrielCoruja/shopping_cart.git#garagem
+  ENCONTROS: https://github.com/GabrielCoruja/cultural-events.git#garagem
 
 jobs:
   rules:
