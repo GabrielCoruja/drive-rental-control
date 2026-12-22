@@ -162,8 +162,8 @@ export default {
     ['GET', '/parts', guard(ANYONE, ({ own }) => [200, own.parts])],
     ['POST', '/parts/:id/restock', guard(LEADERS, restock)],
     ['GET', '/service-orders', guard(ANYONE, ({ own }) => [200, own.serviceOrders.map((order) => viewOrder(own, order))])],
-    ['POST', '/service-orders/:id/start', guard(ANYONE, startOrder)],
-    ['POST', '/service-orders/:id/finish', guard(ANYONE, finishOrder)],
+    ['POST', '/service-orders/:id/start', guard(LEADERS, startOrder)],
+    ['POST', '/service-orders/:id/finish', guard(LEADERS, finishOrder)],
     ['GET', '/withdrawals', guard(ANYONE, ({ own }) => [200, own.withdrawals.map((item) => ({ ...item, items: names(own, item.items) }))])],
     ['POST', '/withdrawals', guard(LEADERS, (context, { body }) => {
       const { missing, withdrawal } = withdraw(context, 'COUNTER', null, body?.items ?? []);
@@ -184,7 +184,7 @@ export default {
       fleet: FLEET.map(([licensePlateId, carName, odometerKm, lastMaintenanceKm]) => ({ licensePlateId, carName, odometerKm, lastMaintenanceKm })),
       serviceOrders: [
         { id: 2, licensePlateId: 'STU-5678', carName: 'Kombi', odometerKm: 150_240, status: 'OPEN', openedAt: at(27), startedAt: null, finishedAt: null, mechanic: null, parts },
-        { id: 1, licensePlateId: 'DEF-5678', carName: 'Opala', odometerKm: 70_000, status: 'DONE', openedAt: at(200), startedAt: at(198), finishedAt: at(195), mechanic: 'beto', parts },
+        { id: 1, licensePlateId: 'DEF-5678', carName: 'Opala', odometerKm: 70_000, status: 'DONE', openedAt: at(200), startedAt: at(198), finishedAt: at(195), mechanic: 'ana', parts },
       ],
       withdrawals: [
         { id: 1, reason: 'MAINTENANCE', reference: '1', status: 'ACTIVE', createdAt: at(195), items: parts },

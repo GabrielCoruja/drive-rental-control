@@ -92,9 +92,11 @@ function cancel(order, { now, publish }, reason) {
   publish('order.cancelled', { orderId: order.id, reason });
 }
 
-/** Só um pedido que ainda espera muda de estado. Resposta atrasada ou repetida não faz nada. */
-const settle = (status) => ({ own, now }, { orderId, missing = [] }) => {
+/** Só um pedido que ainda espera muda de estado. */
+const settle = (status) => ({ own, now, publish }, { orderId, missing = [] }) => {
   const order = own.orders.find((item) => item.id === orderId);
+  // A resposta chegou depois do cancelamento: avisa de novo, para a peça voltar à gaveta.
+  if (order?.status === 'CANCELLED' && status === 'CONFIRMED') publish('order.cancelled', { orderId, reason: 'customer' });
   if (order?.status !== 'PENDING') return;
   Object.assign(order, {
     status,

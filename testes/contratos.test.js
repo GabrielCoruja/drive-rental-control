@@ -21,7 +21,7 @@ test('os treze tipos de mensagem respeitam o contrato', async () => {
   const send = (system, path, method, json, headers) => broker.request(system, path, { method, headers, body: JSON.stringify(json) });
   const settle = async () => { for (let i = 0; i < 24; i += 1) { now += 500; await broker.pump(); } };
   const customer = { name: 'Bia', email: 'bia@email.com', cep: '30110-000', address: 'Rua A, 10', city: 'BH', payment: 'pix' };
-  const token = { Authorization: 'Bearer demo.beto' };
+  const token = { Authorization: 'Bearer demo.ana' };
 
   const order = await (await send('store', '/orders', 'POST', { items: [{ sku: 'MOT-120', quantity: 1 }], customer })).json();
   await send('store', '/orders', 'POST', { items: [{ sku: 'MOT-120', quantity: 1 }], customer });

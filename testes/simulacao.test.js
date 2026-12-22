@@ -118,7 +118,7 @@ test('fim do aluguel com 10.000 km abre revisão, e o carro só volta quando ela
   assert.equal((await car()).status, 'maintenance');
   assert.equal((await g.call('rental', '/rentals', { method: 'POST', json: { licensePlateId: 'YZA-3456', driverId: 3 } })).body.message, 'Car is in maintenance');
 
-  const token = await g.login('beto');
+  const token = await g.login('ana');
   const order = (await g.call('workshop', '/service-orders', g.as(token))).body[0];
   assert.equal(order.carName, 'Maverick');
   assert.equal((await g.call('workshop', `/service-orders/${order.id}/finish`, g.as(token, { method: 'POST' }))).status, 409);
@@ -132,16 +132,16 @@ test('fim do aluguel com 10.000 km abre revisão, e o carro só volta quando ela
 
 test('sem peça a revisão não termina, e repor resolve', async () => {
   const g = garage();
-  const [mechanic, leader] = [await g.login('beto'), await g.login('ana')];
+  const [apprentice, leader] = [await g.login('beto'), await g.login('ana')];
   await buy(g, [{ sku: 'CAB-FLT', quantity: 3 }]);
   await g.settle();
-  await g.call('workshop', '/service-orders/2/start', g.as(mechanic, { method: 'POST' }));
-  const blocked = await g.call('workshop', '/service-orders/2/finish', g.as(mechanic, { method: 'POST' }));
+  await g.call('workshop', '/service-orders/2/start', g.as(leader, { method: 'POST' }));
+  const blocked = await g.call('workshop', '/service-orders/2/finish', g.as(leader, { method: 'POST' }));
   assert.equal(blocked.status, 409);
   assert.equal(blocked.body.message, 'Falta peça: Filtro de cabine');
-  assert.equal((await g.call('workshop', '/parts/8/restock', g.as(mechanic, { method: 'POST', json: { quantity: 5 } }))).status, 403);
+  assert.equal((await g.call('workshop', '/parts/8/restock', g.as(apprentice, { method: 'POST', json: { quantity: 5 } }))).status, 403);
   assert.equal((await g.call('workshop', '/parts/8/restock', g.as(leader, { method: 'POST', json: { quantity: 5 } }))).body.stock, 5);
-  assert.equal((await g.call('workshop', '/service-orders/2/finish', g.as(mechanic, { method: 'POST' }))).status, 200);
+  assert.equal((await g.call('workshop', '/service-orders/2/finish', g.as(leader, { method: 'POST' }))).status, 200);
 });
 
 test('inscrição com carro: a Locadora reserva, e na falta avisa', async () => {
@@ -191,4 +191,15 @@ test('as mensagens seguem o formato CloudEvents e guardam a origem da conversa',
   const messages = g.broker.snapshot().messages;
   assert.deepEqual(messages.map((item) => item.type), ['order.created', 'stock.changed', 'stock.reserved']);
   assert.ok(messages.every((item) => item.specversion === '1.0' && item.correlationid === messages[0].id));
+});
+
+test('desistir antes da resposta não deixa peça nem carro presos', async () => {
+  const g = garage();
+  const order = await buy(g, [{ sku: 'STW-35', quantity: 1 }]);
+  const join = await g.call('meets', '/events/1/registrations', { method: 'POST', json: { attendeeName: 'Marina', email: 'm@email.com', needsCar: true } });
+  await g.call('store', `/orders/${order.body.id}/cancel`, { method: 'POST' });
+  await g.call('meets', `/registrations/${join.body.id}`, { method: 'DELETE' });
+  await g.settle(20);
+  assert.equal(stockOf(g.broker.snapshot(), 'STW-35'), 3);
+  assert.deepEqual((await g.call('rental', '/reservations')).body, []);
 });

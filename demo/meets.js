@@ -81,8 +81,10 @@ function unregister({ own, publish }, { params }) {
   return [204];
 }
 
-const answerCar = (change) => ({ own }, data) => {
+const answerCar = (change) => ({ own, publish }, data) => {
   const registration = own.registrations.find((item) => item.id === data.registrationId);
+  // O carro chegou depois da desistência: avisa de novo, para a reserva cair.
+  if (registration?.status === 'CANCELLED' && data.licensePlateId) publish('registration.cancelled', { registrationId: registration.id });
   if (registration?.status !== 'WAITING_CAR') return;
   Object.assign(registration, change(data));
 };
