@@ -133,4 +133,4 @@ dist
 build
 
 # database sqlite
-sqlite-database.db
+*.db

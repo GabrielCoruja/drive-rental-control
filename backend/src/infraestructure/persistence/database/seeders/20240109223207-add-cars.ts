@@ -1,0 +1,112 @@
+import { QueryInterface } from 'sequelize';
+
+export default {
+  up(queryInterface: QueryInterface) {
+    return queryInterface.bulkInsert('cars', [
+      {
+        license_plate_id: 'ABC-1234',
+        name: 'Corsa',
+        brand: 'Chevrolet',
+        color: 'red',
+        category: 'compact',
+        odometer_km: 48210,
+        next_maintenance_km: 50000,
+        maintenance_order: null,
+      },
+      {
+        license_plate_id: 'DEF-5678',
+        name: 'Opala',
+        brand: 'Chevrolet',
+        color: 'gray',
+        category: 'coupe',
+        odometer_km: 71640,
+        next_maintenance_km: 80000,
+        maintenance_order: null,
+      },
+      {
+        license_plate_id: 'GHI-9012',
+        name: 'Chevette',
+        brand: 'Chevrolet',
+        color: 'blue',
+        category: 'sedan',
+        odometer_km: 96480,
+        next_maintenance_km: 100000,
+        maintenance_order: null,
+      },
+      {
+        license_plate_id: 'JKL-3456',
+        name: 'Monza',
+        brand: 'Chevrolet',
+        color: 'red',
+        category: 'sedan',
+        odometer_km: 63905,
+        next_maintenance_km: 70000,
+        maintenance_order: null,
+      },
+      {
+        license_plate_id: 'MNO-7890',
+        name: 'Fusca',
+        brand: 'Volkswagen',
+        color: 'gray',
+        category: 'round',
+        odometer_km: 118730,
+        next_maintenance_km: 120000,
+        maintenance_order: null,
+      },
+      {
+        license_plate_id: 'PQR-1234',
+        name: 'Brasilia',
+        brand: 'Volkswagen',
+        color: 'blue',
+        category: 'compact',
+        odometer_km: 84020,
+        next_maintenance_km: 90000,
+        maintenance_order: null,
+      },
+      {
+        license_plate_id: 'STU-5678',
+        name: 'Kombi',
+        brand: 'Volkswagen',
+        color: 'red',
+        category: 'van',
+        odometer_km: 150240,
+        next_maintenance_km: 150000,
+        maintenance_order: 2,
+      },
+      {
+        license_plate_id: 'VWX-9012',
+        name: 'Corcel',
+        brand: 'Ford',
+        color: 'gray',
+        category: 'sedan',
+        odometer_km: 57415,
+        next_maintenance_km: 60000,
+        maintenance_order: null,
+      },
+      {
+        license_plate_id: 'YZA-3456',
+        name: 'Maverick',
+        brand: 'Ford',
+        color: 'blue',
+        category: 'coupe',
+        odometer_km: 39560,
+        next_maintenance_km: 40000,
+        maintenance_order: null,
+      },
+      {
+        license_plate_id: 'BCD-7890',
+        name: 'Fiesta',
+        brand: 'Ford',
+        color: 'green',
+        category: 'compact',
+        odometer_km: 22180,
+        next_maintenance_km: 30000,
+        maintenance_order: null,
+      },
+    ], {});
+  },
+
+  down(queryInterface: QueryInterface) {
+    return queryInterface.bulkDelete('cars', {});
+  }
+};

@@ -1,0 +1,702 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gabrielcoruja.github.io/garagem-central/contratos/eventos.schema.json",
+  "title": "Mensagens da Garagem Coruja",
+  "description": "Envelope CloudEvents 1.0 e o conteúdo de cada tipo de mensagem. A chave de roteamento no RabbitMQ é o próprio tipo.",
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "datacontenttype",
+    "correlationid",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "source": {
+      "enum": [
+        "/garagem/rental",
+        "/garagem/workshop",
+        "/garagem/store",
+        "/garagem/meets"
+      ]
+    },
+    "type": {
+      "enum": [
+        "rental.started",
+        "rental.finished",
+        "car.reserved",
+        "car.unavailable",
+        "maintenance.opened",
+        "maintenance.finished",
+        "stock.reserved",
+        "stock.rejected",
+        "stock.changed",
+        "order.created",
+        "order.cancelled",
+        "registration.created",
+        "registration.cancelled"
+      ]
+    },
+    "time": {
+      "$ref": "#/$defs/instant"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "correlationid": {
+      "$ref": "#/$defs/id",
+      "description": "Id da primeira mensagem da conversa. Segue igual em todas as respostas."
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "rental.started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/rental.started"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "rental.finished"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/rental.finished"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "car.reserved"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/car.reserved"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "car.unavailable"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/car.unavailable"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "maintenance.opened"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/maintenance.opened"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "maintenance.finished"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/maintenance.finished"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "stock.reserved"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/stock.reserved"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "stock.rejected"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/stock.rejected"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "stock.changed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/stock.changed"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "order.created"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/order.created"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "order.cancelled"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/order.cancelled"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "registration.created"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/registration.created"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "registration.cancelled"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/registration.cancelled"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "number": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "licensePlateId": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}-[0-9A-Z]{4}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "km": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "instant": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sku": {
+      "type": "string",
+      "pattern": "^[A-Z0-9-]{3,12}$"
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "category": {
+      "enum": [
+        "compact",
+        "sedan",
+        "coupe",
+        "van",
+        "round"
+      ]
+    },
+    "rental.started": {
+      "type": "object",
+      "description": "A Locadora entregou a chave.",
+      "required": [
+        "rentalId",
+        "licensePlateId",
+        "carName",
+        "driverId",
+        "driverName",
+        "startedAt"
+      ],
+      "properties": {
+        "rentalId": {
+          "$ref": "#/$defs/number"
+        },
+        "licensePlateId": {
+          "$ref": "#/$defs/licensePlateId"
+        },
+        "carName": {
+          "$ref": "#/$defs/name"
+        },
+        "driverId": {
+          "$ref": "#/$defs/number"
+        },
+        "driverName": {
+          "$ref": "#/$defs/name"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/instant"
+        }
+      },
+      "additionalProperties": false
+    },
+    "rental.finished": {
+      "type": "object",
+      "description": "O carro voltou para a Locadora, com a quilometragem.",
+      "required": [
+        "rentalId",
+        "licensePlateId",
+        "carName",
+        "distanceKm",
+        "odometerKm",
+        "finishedAt"
+      ],
+      "properties": {
+        "rentalId": {
+          "$ref": "#/$defs/number"
+        },
+        "licensePlateId": {
+          "$ref": "#/$defs/licensePlateId"
+        },
+        "carName": {
+          "$ref": "#/$defs/name"
+        },
+        "distanceKm": {
+          "$ref": "#/$defs/km"
+        },
+        "odometerKm": {
+          "$ref": "#/$defs/km"
+        },
+        "finishedAt": {
+          "$ref": "#/$defs/instant"
+        }
+      },
+      "additionalProperties": false
+    },
+    "car.reserved": {
+      "type": "object",
+      "description": "A Locadora separou um carro para uma inscrição.",
+      "required": [
+        "registrationId",
+        "licensePlateId",
+        "carName",
+        "date"
+      ],
+      "properties": {
+        "registrationId": {
+          "$ref": "#/$defs/id"
+        },
+        "licensePlateId": {
+          "$ref": "#/$defs/licensePlateId"
+        },
+        "carName": {
+          "$ref": "#/$defs/name"
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        }
+      },
+      "additionalProperties": false
+    },
+    "car.unavailable": {
+      "type": "object",
+      "description": "Não há carro livre na data da inscrição.",
+      "required": [
+        "registrationId",
+        "date",
+        "reason"
+      ],
+      "properties": {
+        "registrationId": {
+          "$ref": "#/$defs/id"
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "reason": {
+          "$ref": "#/$defs/name"
+        }
+      },
+      "additionalProperties": false
+    },
+    "maintenance.opened": {
+      "type": "object",
+      "description": "A Oficina abriu uma revisão: o carro sai da frota.",
+      "required": [
+        "serviceOrderId",
+        "licensePlateId",
+        "carName",
+        "odometerKm"
+      ],
+      "properties": {
+        "serviceOrderId": {
+          "$ref": "#/$defs/number"
+        },
+        "licensePlateId": {
+          "$ref": "#/$defs/licensePlateId"
+        },
+        "carName": {
+          "$ref": "#/$defs/name"
+        },
+        "odometerKm": {
+          "$ref": "#/$defs/km"
+        }
+      },
+      "additionalProperties": false
+    },
+    "maintenance.finished": {
+      "type": "object",
+      "description": "A revisão terminou: o carro volta para a frota.",
+      "required": [
+        "serviceOrderId",
+        "licensePlateId",
+        "odometerKm",
+        "nextAtKm",
+        "finishedAt"
+      ],
+      "properties": {
+        "serviceOrderId": {
+          "$ref": "#/$defs/number"
+        },
+        "licensePlateId": {
+          "$ref": "#/$defs/licensePlateId"
+        },
+        "odometerKm": {
+          "$ref": "#/$defs/km"
+        },
+        "nextAtKm": {
+          "$ref": "#/$defs/km"
+        },
+        "finishedAt": {
+          "$ref": "#/$defs/instant"
+        }
+      },
+      "additionalProperties": false
+    },
+    "stock.reserved": {
+      "type": "object",
+      "description": "A Oficina separou todas as peças do pedido.",
+      "required": [
+        "orderId",
+        "items"
+      ],
+      "properties": {
+        "orderId": {
+          "$ref": "#/$defs/id"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "sku",
+              "quantity"
+            ],
+            "properties": {
+              "sku": {
+                "$ref": "#/$defs/sku"
+              },
+              "quantity": {
+                "$ref": "#/$defs/quantity"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "stock.rejected": {
+      "type": "object",
+      "description": "Faltou peça: nada foi separado.",
+      "required": [
+        "orderId",
+        "missing"
+      ],
+      "properties": {
+        "orderId": {
+          "$ref": "#/$defs/id"
+        },
+        "missing": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "sku",
+              "requested",
+              "available"
+            ],
+            "properties": {
+              "sku": {
+                "$ref": "#/$defs/sku"
+              },
+              "requested": {
+                "$ref": "#/$defs/quantity"
+              },
+              "available": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "stock.changed": {
+      "type": "object",
+      "description": "O estoque destas peças mudou.",
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "sku",
+              "available"
+            ],
+            "properties": {
+              "sku": {
+                "$ref": "#/$defs/sku"
+              },
+              "available": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "order.created": {
+      "type": "object",
+      "description": "A Loja recebeu um pedido e espera o estoque.",
+      "required": [
+        "orderId",
+        "items"
+      ],
+      "properties": {
+        "orderId": {
+          "$ref": "#/$defs/id"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "sku",
+              "quantity"
+            ],
+            "properties": {
+              "sku": {
+                "$ref": "#/$defs/sku"
+              },
+              "quantity": {
+                "$ref": "#/$defs/quantity"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "order.cancelled": {
+      "type": "object",
+      "description": "O pedido foi cancelado: as peças separadas devem voltar.",
+      "required": [
+        "orderId",
+        "reason"
+      ],
+      "properties": {
+        "orderId": {
+          "$ref": "#/$defs/id"
+        },
+        "reason": {
+          "enum": [
+            "timeout",
+            "customer"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "registration.created": {
+      "type": "object",
+      "description": "Alguém se inscreveu em um encontro, com ou sem pedido de carro.",
+      "required": [
+        "registrationId",
+        "eventId",
+        "eventName",
+        "date",
+        "attendeeName",
+        "needsCar",
+        "preferredCategory"
+      ],
+      "properties": {
+        "registrationId": {
+          "$ref": "#/$defs/id"
+        },
+        "eventId": {
+          "$ref": "#/$defs/number"
+        },
+        "eventName": {
+          "$ref": "#/$defs/name"
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "attendeeName": {
+          "$ref": "#/$defs/name"
+        },
+        "needsCar": {
+          "type": "boolean"
+        },
+        "preferredCategory": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/category"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "registration.cancelled": {
+      "type": "object",
+      "description": "A inscrição foi cancelada: a reserva do carro deve cair.",
+      "required": [
+        "registrationId"
+      ],
+      "properties": {
+        "registrationId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

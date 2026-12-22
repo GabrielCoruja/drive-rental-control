@@ -1,0 +1,30 @@
+import { DataTypes, QueryInterface } from 'sequelize';
+
+export default {
+  up(queryInterface: QueryInterface) {
+    return queryInterface.createTable('cars', {
+      licensePlateId: {
+        type: DataTypes.CHAR(8),
+        primaryKey: true,
+        allowNull: false,
+        field: 'license_plate_id',
+      },
+      name: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      brand: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      color: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+    });
+  },
+
+  down(queryInterface: QueryInterface) {
+    return queryInterface.dropTable('cars');
+  },
+};
