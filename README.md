@@ -1,581 +1,136 @@
-# 🚗 Locadora de Carros (Drive Rental Control)
+# 🚗 Locadora da Garagem Coruja
 
-[![CI](https://github.com/GabrielCoruja/drive-rental-control/actions/workflows/main.yml/badge.svg)](https://github.com/GabrielCoruja/drive-rental-control/actions/workflows/main.yml)
-![Node.js](https://img.shields.io/badge/Node.js_24-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+[![CI](https://github.com/GabrielCoruja/garagem-locadora/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielCoruja/garagem-locadora/actions/workflows/ci.yml)
+![Node.js](https://img.shields.io/badge/Node.js-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Express](https://img.shields.io/badge/Express_5-000000?style=flat-square&logo=express&logoColor=white)
-![License](https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=flat-square)
+![React](https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![MySQL](https://img.shields.io/badge/MySQL_8.4-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![RabbitMQ](https://img.shields.io/badge/RabbitMQ_4-FF6600?style=flat-square&logo=rabbitmq&logoColor=white)
 
-## Descrição
+Dez clássicos brasileiros convertidos para elétricos, um pátio visto de cima e uma API em Node.js que sabe quem está com qual carro.
 
-Este projeto consiste em uma aplicação web para gerenciamento de uma locadora de carros. A aplicação permite o controle eficiente dos automóveis da empresa, motoristas, e o registro detalhado da utilização de cada veículo.
+A Locadora é um dos quatro sistemas da [Garagem Coruja](https://github.com/GabrielCoruja/garagem-central). Cada um tem o próprio servidor e o próprio banco, e eles só conversam por mensagens no RabbitMQ.
 
-## Funcionalidades
+**Abra a demonstração: https://gabrielcoruja.github.io/garagem-locadora/**
 
-### Cadastro de Automóveis:
+Ela roda sem instalar nada, com os quatro back-ends simulados no navegador.
 
-- Adicionar novos carros à frota.
-- Atualizar informações de carros existentes.
-- Excluir carros da base de dados.
-- Recuperar detalhes de um carro pelo seu identificador único.
-- Listar carros cadastrados, com opção de filtrar por cor e marca.
+![Pátio da Locadora visto de cima, com um carro escolhido e a ficha dele ao lado](docs/tela.webp)
 
-### Cadastro de Motoristas:
+## O que ela faz
 
-- Registrar novos motoristas.
-- Atualizar informações de motoristas existentes.
-- Excluir motoristas da base de dados.
-- Recuperar detalhes de um motorista pelo seu identificador único.
-- Listar motoristas cadastrados, com opção de filtrar por nome.
+- **Aluguel:** um carro por motorista e um motorista por carro. Carro em revisão ou reservado para o dia não sai do pátio.
+- **Devolução:** soma os quilômetros rodados e avisa a Oficina.
+- **Revisão:** quando a Oficina abre uma revisão, o carro sai da frota sozinho. Volta quando ela termina.
+- **Reserva para encontros:** quem se inscreve em um encontro pode pedir um carro. A Locadora separa um que esteja livre na data, do tipo pedido, ou avisa que não há.
+- **Cadastros:** carros e motoristas, com busca por cor, marca e nome.
 
-### Utilização de Automóveis:
+## Como ela conversa com os outros
 
-- Criar registros de utilização de um automóvel por um motorista, com data de início e motivo.
-- Finalizar a utilização de um automóvel por um motorista, registrando a data de conclusão.
-- Listar os registros de utilização, exibindo o nome do motorista e informações do automóvel utilizado.
+| Mensagem | Direção | O que acontece |
+| :-- | :-- | :-- |
+| `rental.started` | sai | Um motorista pegou a chave |
+| `rental.finished` | sai para a Oficina | O carro voltou, com a quilometragem nova |
+| `car.reserved`, `car.unavailable` | saem para os Encontros | Há carro para o inscrito, ou não |
+| `maintenance.opened`, `maintenance.finished` | chegam da Oficina | O carro sai da frota, ou volta |
+| `registration.created`, `registration.cancelled` | chegam dos Encontros | Separar um carro, ou soltar a reserva |
 
-### Regras de Negócio:
+- **Caixa de saída:** a mensagem é gravada no banco na mesma transação da mudança e só depois vai para o RabbitMQ. Se ele cair, a Locadora continua atendendo.
+- **Caixa de entrada:** o número de cada mensagem lida fica anotado, então a segunda cópia não faz nada.
+- **Fila de erros:** três tentativas, com 5 segundos entre elas. Depois a mensagem vai para `rental.dead` e as outras seguem.
 
-- Um carro só pode ser utilizado por um motorista por vez.
-- Um motorista só pode utilizar um carro por vez.
-- Um carro só pode ser utilizado por um motorista se estiver disponível.
+O formato das mensagens é o [CloudEvents](https://cloudevents.io/), e os testes conferem cada uma com o contrato que fica na central.
 
-## Arquitetura
+## Rodar na sua máquina
 
-O código é organizado em camadas, separando regras de negócio de detalhes de infraestrutura:
+Com Docker:
 
-```
-src/
-├── application/      # app Express, rotas e middleware de erros
-├── domain/           # entidades, casos de uso e contratos dos repositórios
-├── infraestructure/  # controllers, factories e persistência com Sequelize
-└── tests/            # testes de integração com Jest e Supertest
-```
-
-- **Domain** não depende de Express nem de Sequelize: os casos de uso conversam com os repositórios por interfaces.
-- **Infraestrutura** implementa essas interfaces com Sequelize (MySQL no Docker, SQLite localmente).
-- **Factories** montam as dependências de cada controller (injeção de dependência manual).
-
-## Tecnologias Utilizadas
-
-|  Linguages/Ferramentas   |                         Icon                          |
-| :----------------: | :---------------------------------------------------: |
-| Node.JS | <a href="https://skillicons.dev"> <img src="https://skillicons.dev/icons?i=nodejs&perline=1" /></a> |
-| TypeScript | <a href="https://skillicons.dev"> <img src="https://skillicons.dev/icons?i=typescript&perline=1" /></a> |
-| Express.js | <a href="https://skillicons.dev"> <img src="https://skillicons.dev/icons?i=express&perline=1" /></a> |
-| Sequeize | <a href="https://skillicons.dev"> <img src="https://skillicons.dev/icons?i=sequelize&perline=1" /></a> |
-| MySQL | <a href="https://skillicons.dev"> <img src="https://skillicons.dev/icons?i=mysql&perline=1" /></a> |
-| SQLITE | <a href="https://skillicons.dev"> <img src="https://skillicons.dev/icons?i=sqlite&perline=1" /></a> |
-| Docker | <a href="https://skillicons.dev"> <img src="https://skillicons.dev/icons?i=docker&perline=1" /></a> |
-| Jest | <a href="https://skillicons.dev"> <img src="https://skillicons.dev/icons?i=jest&perline=1" /></a> |
-| VS Code | <a href="https://skillicons.dev"> <img src="https://skillicons.dev/icons?i=vscode&perline=1" /></a> |
-| Git | <a href="https://skillicons.dev"> <img src="https://skillicons.dev/icons?i=git&perline=1" /></a> |
-
-
-## Como Executar o projeto:
-
-### Pré-requisitos
-
-- [Node.js](https://nodejs.org/en/download/) 22 ou superior
-- [Docker](https://docs.docker.com/engine/install/)
-
-### Instalação
-
-1. Clone o repositório
-   ```sh
-   git clone git@github.com:GabrielCoruja/drive-rental-control.git
-    ```
-
-2. Instale os pacotes NPM
-   ```sh
-   npm install
-    ```
-
-3. Inicie o banco de dados e a aplicação
-
-<details>
-  <summary>Start da aplicação com Docker</summary>
-
-- Para subir a aplicação e o banco de dados, execute o comando:
-
-    ```sh
-   docker compose up -d --build
-    ```
-
-Obs: Utilizando o docker os dados serão persistidos utilizando o MySQL.
-
-</details>
-
-<details>
-  <summary>Start da aplicação localmente</summary>
-
-- Contrução das tabelas no banco de dados:
-
-    ```sh
-   npm run build && npm run db:migrate && npm run db:seed
-    ```
-
-- Start da aplicação:
-
-    ```sh
-   npm run dev
-    ```
-
-Obs: Utilizando localmente os dados serão persistidos utilizando o SQLite.
-
-</details>
-
-4. O projeto terá como base o endpoint em http://localhost:3001
-
-### Testes
-
-Para executar os testes, execute o comando:
 ```sh
-npm test
+git clone https://github.com/GabrielCoruja/garagem-locadora.git
+cd garagem-locadora
+docker compose up --build
 ```
 
+| Endereço | O que é |
+| :-- | :-- |
+| http://localhost:8081 | Tela |
+| http://localhost:3001 | API |
+| http://localhost:15672 | Painel do RabbitMQ (guest, guest) |
 
-### Documentação
-
-O projeto possui um arquivo [Insomnia.json](https://github.com/GabrielCoruja/drive-rental-control/blob/main/Insomnia.json) com a documentação dos endpoints.
-
-O projeto possui 3 endpoints, sendo eles:
-
-#### Carros
-
-- Url base: http://localhost:3001/cars
+Para ver os quatro sistemas conversando, use o [garagem-central](https://github.com/GabrielCoruja/garagem-central), que sobe todos juntos.
 
 <details>
-  <summary>GET /cars</summary>
+  <summary>Sem Docker, com SQLite</summary>
 
-- Retorna todos os carros cadastrados.
+Com Node.js 22 ou mais novo. O RabbitMQ é opcional: sem ele, as mensagens esperam no banco.
 
-- Endpoind com filtros:
+```sh
+cd backend
+npm install
+npm run db:local   # cria e preenche o banco
+npm run dev        # http://localhost:3001
+```
 
-    - GET /cars?color=red
-    - GET /cars?brand=Chevrolet
-    - GET /cars?color=red&brand=Chevrolet
+```sh
+cd frontend
+npm install
+npm run dev        # http://localhost:5173, em demonstração
+```
 
-- Exemplo de resposta:
-
-    ```json
-    [
-      {
-        "licensePlateId": "ABC-1234",
-        "name": "Corsa",
-        "brand": "Chevrolet",
-        "color": "red"
-      },
-      {
-        "licensePlateId": "DEF-5678",
-        "name": "Opala",
-        "brand": "Chevrolet",
-        "color": "gray"
-      },
-      {
-        "licensePlateId": "GHI-9012",
-        "name": "Uno",
-        "brand": "Fiat",
-        "color": "blue"
-      }
-    ]
-    ```
-</details>
-
-<details>
-  <summary>GET /cars/:id</summary>
-
-- Retorna os detalhes de um carro específico.
-
-- Endpoint com parâmetro:
-
-    - GET /cars/ABC-1234
-
-- Exemplo de resposta:
-
-    ```json
-    {
-      "licensePlateId": "ABC-1234",
-      "name": "Corsa",
-      "brand": "Chevrolet",
-      "color": "red"
-    }
-    ```
-
-- Exemplo de resposta com carro não encontrado:
-
-    ```json
-    {
-      "message": "Car not found"
-    }
-    ```
+Para a tela usar a API, coloque o endereço dela em `frontend/public/config.js`.
 
 </details>
 
-<details>
-  <summary>POST /cars</summary>
-
-- Cria um novo carro.
-
-- Exemplo de requisição:
-
-    ```json
-    {
-      "licensePlateId": "AAA-9999",
-      "name": "Ferrari 93",
-      "brand": "Ferrari",
-      "color": "red"
-    }
-    ```
-    ```
-- Exemplo de resposta:
-
-    ```json
-    {
-      "licensePlateId": "AAA-9999",
-      "name": "Ferrari 93",
-      "brand": "Ferrari",
-      "color": "red"
-    }
-    ```
-    ```
-</details>
-
-<details>
-  <summary>PUT /cars/:id</summary>
-
-- Atualiza as informações de um carro específico.
-
-- Endpoint com parâmetro:
-
-    - PUT /cars/AAA-9999
-
-- Exemplo de requisição:
-
-    ```json
-    {
-      "name": "Ferrari 93",
-      "brand": "Ferrari",
-      "color": "red"
-    }
-    ```
-
-- Exemplo de resposta:
-
-    ```json
-    {
-      "licensePlateId": "AAA-9999",
-      "name": "Ferrari 93",
-      "brand": "Ferrari",
-      "color": "red"
-    }
-    ```
-
-- Exemplo de resposta com carro não encontrado:
-
-    ```json
-    {
-      "message": "Car not found"
-    }
-    ```
-
-</details>
-
-<details>
-  <summary>DELETE /cars/:id</summary>
-
-- Exclui um carro específico.
-
-- Endpoint com parâmetro:
-
-    - DELETE /cars/AAA-9999
-
-- Resposta sem corpo.
-
-- Exemplo de resposta com carro não encontrado:
-
-    ```json
-    {
-      "message": "Car not found"
-    }
-    ```
-
-</details>
-
-
-#### Motoristas
-
-- Url base: http://localhost:3001/drivers
-
-<details>
-  <summary>GET /drivers</summary>
-
-- Retorna todos os motoristas cadastrados.
-
-- Endpoint com filtros:
-
-    - GET /drivers?fullname=Silva
-
-- Exemplo de resposta:
-
-    ```json
-    [
-      {
-        "id": 1,
-        "fullName": "Lucas Silva",
-        "email": "lucas.silva@email.com",
-      },
-      {
-        "id": 2,
-        "fullName": "João Silva",
-        "email": "joao.silva@email.com",
-      }
-    ]
-    ```
-
-</details>
-
-<details>
-  <summary>GET /drivers/:id</summary>
-
-- Retorna os detalhes de um motorista específico.
-
-- Endpoint com parâmetro:
-
-    - GET /drivers/1
-
-- Exemplo de resposta:
-
-    ```json
-    {
-      "id": 1,
-      "fullName": "Lucas Silva",
-      "email": "lucas.silva@email.com",
-    }
-    ```
-
-- Exemplo de resposta com motorista não encontrado:
-
-    ```json
-    {
-      "message": "Driver not found"
-    }
-    ```
-
-</details>
-
-<details>
-  <summary>POST /drivers</summary>
-
-- Cria um novo motorista.
-
-- Exemplo de requisição:
-
-    ```json
-    {
-      "fullName": "Gabriel Silva",
-      "email": "gabriel.silva@email.com",
-    }
-    ```
-
-- Exemplo de resposta:
-
-    ```json
-    {
-      "id": 3,
-      "fullName": "Gabriel Silva",
-      "email": "gabriel.silva@email.com",
-    }
-    ```
-
-</details>
-
-<details>
-  <summary>PUT /drivers/:id</summary>
-
-- Atualiza as informações de um motorista específico.
-
-- Endpoint com parâmetro:
-
-    - PUT /drivers/3
-
-- Exemplo de requisição:
-
-    ```json
-    {
-      "fullName": "Gabriel Coruja",
-      "email": "update.email@email.com",
-    }
-    ```
-
-- Exemplo de resposta:
-
-    ```json
-    {
-      "id": 3,
-      "fullName": "Gabriel Coruja",
-      "email": "update.email.com",
-    }
-    ```
-
-- Exemplo de resposta com motorista não encontrado:
-
-    ```json
-    {
-      "message": "Driver not found"
-    }
-    ```
-
-</details>
-
-<details>
-  <summary>DELETE /drivers/:id</summary>
-
-- Exclui um motorista específico.
-
-- Endpoint com parâmetro:
-
-    - DELETE /drivers/3
-
-- Resposta sem corpo.
-
-- Exemplo de resposta com motorista não encontrado:
-
-    ```json
-    {
-      "message": "Driver not found"
-    }
-    ```
-
-</details>
-
-#### Aluguel de Carros
-
-- Url base: http://localhost:3001/rentals
-
-<details>
-  <summary>GET /rentals/:driverId</summary>
-
-- Retorna todos os registros de aluguel de um motorista específico.
-
-- Endpoint com parâmetro:
-
-    - GET /rentals/1
-
-- Exemplo de resposta:
-
-    ```json
-    [
-      {
-        "id": 3,
-        "fullname": "Maria Silva",
-        "email": "maria.silva@email.com",
-        "rentalCars": [
-          {
-            "licensePlateId": "GHI-9012",
-            "name": "Chevette",
-            "brand": "Chevrolet",
-            "color": "blue",
-            "RentalCarModel": {
-              "startDate": "2024-01-11T15:07:17.053Z",
-              "endDate": "2024-01-11T15:07:17.053Z",
-              "description": "job"
-            }
-          },
-          {
-            "licensePlateId": "ABC-1234",
-            "name": "Corsa",
-            "brand": "Chevrolet",
-            "color": "red",
-            "RentalCarModel": {
-              "startDate": "2024-01-11T15:07:17.053Z",
-              "endDate": "2024-01-11T15:07:17.053Z",
-              "description": "job"
-            }
-          }
-        ],
-      },
-    ]
-    ```
-
-- Exemplo de resposta com motorista não encontrado:
-
-    ```json
-    {
-      "message": "Driver not found"
-    }
-    ```
-
-</details>
-
-<details>
-  <summary>POST /rentals</summary>
-
-- Cria um novo registro de aluguel de carro.
-
-- Exemplo de requisição:
-
-    ```json
-    {
-      "driverId": 1,
-      "licensePlateId": "GHI-9012",
-      "description": "job"
-    }
-    ```
-
-- Exemplo de resposta:
-
-    ```json
-    {
-      "driverId": 1,
-      "licensePlateId": "GHI-9012",
-      "star": "2024-01-11T15:07:17.053Z",
-      "endDate": "2024-01-11T15:07:17.053Z",
-      "description": "job"
-    }
-    ```
-
-- Exemplo de carro ou motorista vinculado a outro aluguel:
-
-    ```json
-    {
-      "message": "Car or Driver already in use"
-    }
-    ```
-
-</details>
-
-<details>
-  <summary>PUT /rentals/:driverId</summary>
-
-- Finaliza um registro de aluguel de carro.
-
-- Endpoint com parâmetro:
-
-    - PUT /rentals/1
-
-- Exemplo de resposta:
-
-    ```json
-    {
-      "driverId": 1,
-      "licensePlateId": "GHI-9012",
-      "star": "2024-01-11T15:07:17.053Z",
-      "endDate": "2024-01-11T15:07:17.053Z",
-      "description": "job"
-    }
-    ```
-
-- Exemplo de resposta com motorista não encontrado:
-
-    ```json
-    {
-      "message": "Driver not found"
-    }
-    ```
-
-</details>
+## API
+
+| Método | Rota | O que faz |
+| :-- | :-- | :-- |
+| `GET` | `/cars?color=red&brand=Ford` | Lista os carros, com situação, aluguel e reservas |
+| `GET` `POST` `PUT` `DELETE` | `/cars/:id` | Consulta e cadastro de carros (a placa é o identificador) |
+| `GET` `POST` `PUT` `DELETE` | `/drivers/:id` | Consulta e cadastro de motoristas |
+| `GET` | `/rentals` | Últimos aluguéis |
+| `POST` | `/rentals` | Entrega a chave: `{ licensePlateId, driverId, description }` |
+| `PUT` | `/rentals/:driverId` | Devolve o carro: `{ distanceKm }` |
+| `GET` | `/reservations` | Carros separados para os encontros |
+| `GET` | `/stream` | Avisa a tela quando algo muda (SSE) |
+| `GET` | `/health` | Situação da API e da ligação com o RabbitMQ |
+
+O arquivo [`backend/Insomnia.json`](backend/Insomnia.json) traz todas as rotas prontas para testar.
+
+## Por dentro
+
+```
+backend/src/
+├── application/       # Express, rotas e tratamento de erros
+├── domain/            # entidades, casos de uso, eventos e contratos dos repositórios
+├── infraestructure/   # controllers, Sequelize, RabbitMQ e aviso para a tela
+└── tests/             # integração com Jest e Supertest
+frontend/src/
+├── yard/              # o pátio em SVG: vagas, portão e carros vistos de cima
+├── components/        # ficha do carro e raio X
+└── lib/               # chamadas da API, cálculo da revisão e textos
+```
+
+- **O domínio não conhece Express, Sequelize nem RabbitMQ.** Os casos de uso falam com repositórios e com o correio por interfaces, e as factories montam as peças.
+- **Dois pedidos ao mesmo tempo não levam o mesmo carro.** As linhas do carro e do motorista ficam travadas no banco até a transação terminar.
+- **A tela é SVG desenhado em código**, sem imagens: cada carro muda de cor, de vaga e de situação a partir dos dados.
+
+## Testes
+
+```sh
+cd backend && npm test
+cd frontend && npm test
+```
+
+A cada push, o GitHub Actions roda os testes dos dois lados e liga a API com MySQL e RabbitMQ de verdade. A prova entrega uma chave, abre uma revisão e confere se uma mensagem estragada termina na fila de erros.
+
+## História
+
+O projeto nasceu como Drive Rental Control, uma API de carros, motoristas e aluguéis. Esta versão ganhou a tela, a mensageria e a ligação com os outros três sistemas.
 
 ## Licença
 
-Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).
+MIT. Veja [LICENSE](LICENSE).
+
+Feito por [Gabriel Dalseco](https://www.linkedin.com/in/gabrieldalseco/).
