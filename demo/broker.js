@@ -85,7 +85,8 @@ export function createBroker(services, { storage = safeStorage(), travel = TRAVE
 
   function withLock(turn) {
     if (!storage || !globalThis.navigator?.locks) return turn();
-    return navigator.locks.request(LOCK, turn);
+    // Em função async, uma recusa solta a trava em qualquer ambiente. No Node 24, um erro em função comum a deixa presa.
+    return navigator.locks.request(LOCK, async () => turn());
   }
 
   // ---------- Mensagens ----------
