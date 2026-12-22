@@ -18,6 +18,9 @@ jobs:
         image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: rental_car_db
+          MYSQL_USER: locadora
+          MYSQL_PASSWORD: locadora
         ports: ["3306:3306"]
         options: --health-cmd "mysqladmin ping -h 127.0.0.1 -ppassword" --health-interval 5s --health-retries 20
       rabbitmq:
@@ -35,7 +38,12 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      # Com o usuário da Locadora, que o banco ainda não conhece. O root já entrou pela conferência de saúde e passaria por um caminho mais curto.
       - name: Partida com MySQL e RabbitMQ
+        env:
+          DB_USER: locadora
+          DB_PASSWORD: locadora
+          DB_ALLOW_PUBLIC_KEY: "true"
         run: |
           npm run build && npm run db:prepare && npm run db:prepare
           node build/application/server.js & sleep 4
