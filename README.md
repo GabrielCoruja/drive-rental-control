@@ -1,6 +1,6 @@
 # 🚗 Locadora da Garagem Coruja
 
-[![CI](https://github.com/GabrielCoruja/drive-rental-control/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielCoruja/drive-rental-control/actions/workflows/ci.yml)
+[![CI](https://github.com/GabrielCoruja/garagem-locadora/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielCoruja/garagem-locadora/actions/workflows/ci.yml)
 ![Node.js](https://img.shields.io/badge/Node.js-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Express](https://img.shields.io/badge/Express_5-000000?style=flat-square&logo=express&logoColor=white)
@@ -49,8 +49,8 @@ O formato das mensagens é o [CloudEvents](https://cloudevents.io/), e os testes
 Com Docker:
 
 ```sh
-git clone https://github.com/GabrielCoruja/drive-rental-control.git
-cd drive-rental-control
+git clone https://github.com/GabrielCoruja/garagem-locadora.git
+cd garagem-locadora
 docker compose up --build
 ```
 

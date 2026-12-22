@@ -157,7 +157,7 @@ export function App({ dare = isDare }: { dare?: boolean }) {
       </section>
 
       <footer className="foot">
-        <p>Tela em React e TypeScript, API em Node.js e Express, MySQL e RabbitMQ. <a href="https://github.com/GabrielCoruja/drive-rental-control">Código no GitHub</a></p>
+        <p>Tela em React e TypeScript, API em Node.js e Express, MySQL e RabbitMQ. <a href="https://github.com/GabrielCoruja/garagem-locadora">Código no GitHub</a></p>
         <p>Um projeto de <a href="https://gabrielcoruja.github.io/">Gabriel Dalseco</a></p>
       </footer>
     </main>
