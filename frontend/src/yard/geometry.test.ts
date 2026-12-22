@@ -1,4 +1,4 @@
-import { bayOf, DEPTH, parkedPose, route, yardLength, type Orientation, type Place } from './geometry';
+import { bayOf, DEPTH, gateAt, parkedPose, route, turnedAway, yardLength, type Orientation, type Place } from './geometry';
 
 const ways: [Place, Place][] = [['bay', 'street'], ['bay', 'workshop'], ['street', 'bay'], ['workshop', 'bay']];
 
@@ -24,6 +24,23 @@ describe.each<Orientation>(['landscape', 'portrait'])('manobras no pátio (%s)',
       expect(last.offset).toBeCloseTo(1);
       expect(duration).toBeGreaterThan(800);
       expect(duration).toBeLessThan(5000);
+    }
+  });
+
+  it('recusado na cancela, o carro para antes dela e volta para a mesma vaga', () => {
+    for (let index = 0; index < 10; index += 1) {
+      const { frames, duration } = turnedAway(index, orientation);
+      const parked = parkedPose(index, orientation);
+      const [first, last] = [frames[0], frames.at(-1)!];
+      [first, last].forEach((pose) => { expect(pose.x).toBeCloseTo(parked.x); expect(pose.y).toBeCloseTo(parked.y); });
+      expect(last.angle).toBeCloseTo(first.angle);
+      const farthest = Math.max(...frames.map(alongOf));
+      expect(farthest).toBeLessThan(gateAt(orientation) - 60);
+      expect(Math.max(...frames.map(({ x, y }) => Math.hypot(x - parked.x, y - parked.y)))).toBeGreaterThan(60); // saiu mesmo da vaga
+      expect([first.offset, last.offset]).toEqual([0, 1]);
+      frames.slice(1).forEach((frame, i) => expect(frame.offset).toBeGreaterThanOrEqual(frames[i].offset));
+      expect(duration).toBeGreaterThan(900);
+      expect(duration).toBeLessThan(8000);
     }
   });
 

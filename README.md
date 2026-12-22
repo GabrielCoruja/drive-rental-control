@@ -16,6 +16,8 @@ A Locadora é um dos quatro sistemas da [Garagem Coruja](https://github.com/Gabr
 
 Ela roda sem instalar nada, com os quatro back-ends simulados no navegador.
 
+**Quer tentar quebrar?** O [desafio](https://gabrielcoruja.github.io/garagem-locadora/?desafio) é este: saia com dois carros no mesmo nome.
+
 ![Pátio da Locadora visto de cima, com um carro escolhido e a ficha dele ao lado](docs/tela.webp)
 
 ## O que ela faz

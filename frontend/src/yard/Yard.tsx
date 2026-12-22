@@ -3,7 +3,7 @@ import type { Car, CarStatus } from '../types';
 import { carName, plate, shortDate } from '../lib/text';
 import { CarPaint, CarTop } from './CarTop';
 import { Floor } from './Floor';
-import { bayOf, bayWidth, BAY_DEPTH, DEPTH, parkedPose, route, yardLength, type Orientation, type Place, type Pose } from './geometry';
+import { bayOf, bayWidth, BAY_DEPTH, DEPTH, parkedPose, route, turnedAway, yardLength, type Orientation, type Place, type Pose } from './geometry';
 
 const PLACE: Record<CarStatus, Place> = { available: 'bay', rented: 'street', maintenance: 'workshop' };
 const STATUS_TEXT: Record<CarStatus, string> = { available: 'livre', rented: 'na rua', maintenance: 'na oficina' };
@@ -14,14 +14,18 @@ const useMedia = (query: string) => useSyncExternalStore(
   () => media(query)?.matches ?? false,
 );
 
+/** Carro que a cancela não deixou sair. O número muda a cada recusa, para a manobra repetir. */
+export interface Refusal { licensePlateId: string; turn: number }
+
 interface YardProps {
   cars: Car[];
   selected: string | null;
+  refusal: Refusal | null;
   onSelect: (licensePlateId: string) => void;
 }
 
 /** O pátio visto de cima. Os carros se movem quando a situação muda, inclusive por mensagem de outro sistema. */
-export function Yard({ cars, selected, onSelect }: YardProps) {
+export function Yard({ cars, selected, refusal, onSelect }: YardProps) {
   const orientation: Orientation = useMedia('(max-width: 720px)') ? 'portrait' : 'landscape';
   const [through, setThrough] = useState(0); // carros passando pela cancela agora
   const width = orientation === 'landscape' ? yardLength(orientation) : DEPTH;
@@ -54,7 +58,7 @@ export function Yard({ cars, selected, onSelect }: YardProps) {
         })}
       </ul>
       {cars.map((car, index) => (
-        <MovingCar key={car.licensePlateId} car={car} index={index} orientation={orientation} width={width} onGate={onGate} />
+        <MovingCar key={car.licensePlateId} car={car} index={index} orientation={orientation} width={width} onGate={onGate} refused={refusal?.licensePlateId === car.licensePlateId ? refusal.turn : 0} />
       ))}
     </div>
   );
@@ -66,9 +70,10 @@ interface MovingCarProps {
   orientation: Orientation;
   width: number;
   onGate: (delta: number) => void;
+  refused: number;
 }
 
-function MovingCar({ car, index, orientation, width, onGate }: MovingCarProps) {
+function MovingCar({ car, index, orientation, width, onGate, refused }: MovingCarProps) {
   const element = useRef<HTMLDivElement>(null);
   const place = PLACE[car.status];
   const at = useRef(place); // onde a última manobra termina
@@ -98,7 +103,18 @@ function MovingCar({ car, index, orientation, width, onGate }: MovingCarProps) {
     requestAnimationFrame(() => requestAnimationFrame(() => animation.cancel()));
   });
 
+  /** A cancela não abriu: vai até ela e volta. */
+  const turnBack = useEffectEvent(async () => {
+    const node = element.current;
+    if (!node?.animate || at.current !== 'bay' || media('(prefers-reduced-motion: reduce)')?.matches) return;
+    const { frames, duration } = turnedAway(index, orientation);
+    setMoving(true);
+    await node.animate(frames.map(({ offset, ...pose }) => ({ offset, transform: css(pose) })), { duration }).finished.catch(() => undefined);
+    setMoving(false);
+  });
+
   useEffect(() => { line.current = line.current.then(() => drive(place)); }, [place]);
+  useEffect(() => { if (refused) line.current = line.current.then(() => turnBack()); }, [refused]);
 
   return (
     <div

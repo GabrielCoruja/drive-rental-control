@@ -1,4 +1,4 @@
-import { BAY_DEPTH, bayOf, bayWidth, DEPTH, LANE, yardLength, type Orientation } from './geometry';
+import { BAY_DEPTH, bayOf, bayWidth, DEPTH, gateAt, LANE, yardLength, type Orientation } from './geometry';
 
 /** Piso do pátio: vagas pintadas, rua, porta da Oficina e cancela. No celular os eixos trocam. */
 export function Floor({ orientation, charging, gateOpen }: { orientation: Orientation; charging: boolean[]; gateOpen: boolean }) {
@@ -9,7 +9,7 @@ export function Floor({ orientation, charging, gateOpen }: { orientation: Orient
   const side = (far: boolean, v: number) => (far ? DEPTH - v : v);
   const edges = bays.slice(0, 5).map(({ u }) => u);
   const lines = [edges[0] - half, ...edges.map((u) => u + half)];
-  const [workshop, gate] = [edges[0] - half - 26, edges[4] + half + 30];
+  const [workshop, gate] = [edges[0] - half - 26, gateAt(orientation)];
 
   return (
     <svg className="floor" viewBox={portrait ? `0 0 ${DEPTH} ${length}` : `0 0 ${length} ${DEPTH}`} aria-hidden="true">

@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { ApiError, finishRental, startRental } from './lib/api';
+import { ApiError, finishRental, isDare, startRental } from './lib/api';
 import { article, carName, dateTime, explain, firstName, km, plate, shortDate, since, theCar, TheCar } from './lib/text';
 import { useGarage } from './lib/useGarage';
 import type { Car, Driver } from './types';
 import { CarPanel } from './components/CarPanel';
-import { Yard } from './yard/Yard';
+import { Yard, type Refusal } from './yard/Yard';
 
 /** O que vale a pena experimentar com o carro escolhido. */
 function hintFor(car: Car): string {
@@ -14,11 +14,13 @@ function hintFor(car: Car): string {
   return 'Cada chave entregue e cada devolução viram uma mensagem. A Oficina lê a quilometragem e decide quando o carro precisa parar.';
 }
 
-export function App() {
+/** dare: no desafio do portfólio, dá para pedir um segundo carro para quem já está na rua. Quem recusa é o servidor. */
+export function App({ dare = isDare }: { dare?: boolean }) {
   const { garage, error, refresh } = useGarage();
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [refusal, setRefusal] = useState<Refusal | null>(null);
 
   if (!garage) {
     return (
@@ -42,7 +44,7 @@ export function App() {
     if (window.matchMedia?.('(max-width: 1080px)').matches) document.getElementById(id)?.scrollIntoView({ block });
   };
 
-  async function run(action: () => Promise<unknown>, done: string) {
+  async function run(action: () => Promise<unknown>, done: string, onRefused?: () => void) {
     setBusy(true);
     try {
       await action();
@@ -51,6 +53,7 @@ export function App() {
     } catch (failure) {
       if (!(failure instanceof ApiError)) console.error(failure);
       setNotice({ text: explain(failure), bad: true });
+      if (failure instanceof ApiError && failure.status === 400) onRefused?.();
     } finally {
       await refresh();
       setBusy(false);
@@ -64,7 +67,10 @@ export function App() {
   };
   const start = (item: Car, driver: Driver) => {
     setSelected(item.licensePlateId);
-    run(() => startRental(item.licensePlateId, driver.id), `${firstName(driver.fullname)} saiu com ${theCar(item.name)}.`);
+    run(() => startRental(item.licensePlateId, driver.id), `${firstName(driver.fullname)} saiu com ${theCar(item.name)}.`, () => {
+      setRefusal((last) => ({ licensePlateId: item.licensePlateId, turn: (last?.turn ?? 0) + 1 }));
+      show('yard', 'start');
+    });
   };
   const finish = (item: Car, distance: number) => {
     setSelected(item.licensePlateId);
@@ -87,12 +93,12 @@ export function App() {
 
       <div className="stage">
         <div id="yard" className="stage__yard">
-          <Yard cars={cars} selected={car.licensePlateId} onSelect={choose} />
+          <Yard cars={cars} selected={car.licensePlateId} refusal={refusal} onSelect={choose} />
           <p className={`notice ${notice?.bad ? 'notice--bad' : ''}`} role="status">{notice?.text}</p>
           <p className="hint">{hintFor(car)}</p>
         </div>
         <div id="panel" className="stage__side">
-          <CarPanel car={car} cars={cars} drivers={drivers} busy={busy} onStart={start} onFinish={finish} />
+          <CarPanel car={car} cars={cars} drivers={drivers} busy={busy} dare={dare} onStart={start} onFinish={finish} />
         </div>
       </div>
 

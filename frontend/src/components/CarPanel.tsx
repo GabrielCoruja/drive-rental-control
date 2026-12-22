@@ -8,12 +8,14 @@ interface CarPanelProps {
   cars: Car[];
   drivers: Driver[];
   busy: boolean;
+  /** No desafio, quem já está com um carro também aparece na lista. */
+  dare: boolean;
   onStart: (car: Car, driver: Driver) => void;
   onFinish: (car: Car, distanceKm: number) => void;
 }
 
 /** Painel do carro escolhido: o que ele é, como está e o que dá para fazer agora. */
-export function CarPanel({ car, cars, drivers, busy, onStart, onFinish }: CarPanelProps) {
+export function CarPanel({ car, cars, drivers, busy, dare, onStart, onFinish }: CarPanelProps) {
   const left = car.nextMaintenanceKm - car.odometerKm;
   return (
     <section className="panel tela" aria-label={`${carName(car.name)}, placa ${plate(car.licensePlateId)}`}>
@@ -26,7 +28,7 @@ export function CarPanel({ car, cars, drivers, busy, onStart, onFinish }: CarPan
         <div><dt>Rodou</dt><dd className="led">{String(car.odometerKm).padStart(6, '0')}</dd></div>
         <div><dt>{left > 0 ? 'Até a revisão' : 'Passou da revisão'}</dt><dd className={left <= 2000 ? 'led' : 'led led--azul'}>{String(Math.abs(left)).padStart(5, '0')}</dd></div>
       </dl>
-      {car.status === 'available' && <KeyForm key={car.licensePlateId} car={car} cars={cars} drivers={drivers} busy={busy} onStart={onStart} />}
+      {car.status === 'available' && <KeyForm key={car.licensePlateId} car={car} cars={cars} drivers={drivers} busy={busy} dare={dare} onStart={onStart} />}
       {car.status === 'rented' && <ReturnForm key={car.licensePlateId} car={car} busy={busy} onFinish={onFinish} />}
       {car.status === 'maintenance' && (
         <div className="panel__body">
@@ -47,11 +49,13 @@ export function CarPanel({ car, cars, drivers, busy, onStart, onFinish }: CarPan
 const workshopUrl = () => window.GARAGEM?.links?.workshop
   ?? new URL('../garagem-oficina/', new URL(window.GARAGEM?.central ?? '../garagem-central/', document.baseURI)).href;
 
-function KeyForm({ car, cars, drivers, busy, onStart }: Pick<CarPanelProps, 'car' | 'cars' | 'drivers' | 'busy' | 'onStart'>) {
+const DARED = 3; // Maria, a motorista do desafio
+
+function KeyForm({ car, cars, drivers, busy, dare, onStart }: Pick<CarPanelProps, 'car' | 'cars' | 'drivers' | 'busy' | 'dare' | 'onStart'>) {
   const [chosen, setChosen] = useState<number | null>(null);
   const carOf = (driver: Driver) => cars.find((item) => item.currentRental?.driverId === driver.id);
-  const free = drivers.filter((item) => !carOf(item));
-  const driver = free.find((item) => item.id === chosen) ?? free[0];
+  const free = dare ? drivers : drivers.filter((item) => !carOf(item));
+  const driver = free.find((item) => item.id === (chosen ?? (dare ? DARED : null))) ?? free[0];
   return (
     <form className="panel__body" onSubmit={(event) => { event.preventDefault(); if (driver) onStart(car, driver); }}>
       <fieldset className="keys">
@@ -60,7 +64,7 @@ function KeyForm({ car, cars, drivers, busy, onStart }: Pick<CarPanelProps, 'car
           const using = carOf(item);
           return (
             <label key={item.id} className="key">
-              <input type="radio" name="driver" value={item.id} checked={driver?.id === item.id} disabled={Boolean(using)} onChange={() => setChosen(item.id)} />
+              <input type="radio" name="driver" value={item.id} checked={driver?.id === item.id} disabled={!dare && Boolean(using)} onChange={() => setChosen(item.id)} />
               <span><strong>{item.fullname}</strong>{using && <small>com {theCar(using.name)}</small>}</span>
             </label>
           );

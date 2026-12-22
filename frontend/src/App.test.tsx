@@ -14,13 +14,13 @@ vi.mock('./lib/api', async (original) => ({
 const mocked = vi.mocked(api);
 let changed: () => void;
 
-const open = async (cars: Car[] = [maverick, opala, kombi]) => {
+const open = async (cars: Car[] = [maverick, opala, kombi], dare = false) => {
   mocked.getCars.mockImplementation(async () => structuredClone(cars));
   mocked.getDrivers.mockResolvedValue(drivers);
   mocked.getRentals.mockResolvedValue([]);
   mocked.getReservations.mockResolvedValue([]);
   mocked.listen.mockImplementation((listener) => { changed = listener; return () => {}; });
-  render(<App />);
+  render(<App dare={dare} />);
   await screen.findByRole('region', { name: /Maverick/ });
   return userEvent.setup();
 };
@@ -60,6 +60,19 @@ it('mostra em português o motivo de uma recusa', async () => {
   const user = await open();
   mocked.startRental.mockRejectedValue(new api.ApiError(400, 'Car or Driver already in use'));
   await user.click(screen.getByRole('button', { name: /Entregar a chave/ }));
+  expect(await screen.findByText('Este carro ou este motorista já está em um aluguel.')).toBeInTheDocument();
+});
+
+it('no desafio, deixa pedir um segundo carro para quem já está na rua, e o servidor recusa', async () => {
+  const withMaria: Car = { ...opala, currentRental: { ...opala.currentRental!, driverId: 3, driverName: 'Maria Silva' } };
+  const user = await open([maverick, withMaria, kombi], true);
+  mocked.startRental.mockRejectedValue(new api.ApiError(400, 'Car or Driver already in use'));
+  const maria = panel(/Maverick/).getByRole('radio', { name: /Maria/ });
+  expect(maria).toBeEnabled();
+  expect(maria).toBeChecked();
+
+  await user.click(screen.getByRole('button', { name: 'Entregar a chave para Maria' }));
+  expect(mocked.startRental).toHaveBeenCalledWith('YZA-3456', 3);
   expect(await screen.findByText('Este carro ou este motorista já está em um aluguel.')).toBeInTheDocument();
 });
 

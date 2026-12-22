@@ -13,6 +13,8 @@ export const BAY_DEPTH = 206;
 const PARKED = 116; // distância do carro estacionado até a borda
 const MOUTH = 196; // onde a vaga encontra a rua
 const OUTSIDE = 150; // quanto o carro anda depois de sumir da cena
+const NOSE = 92; // do meio do carro até a frente, com uma folga
+const REFUSED_MS = 700; // quanto tempo o carro espera diante da cancela fechada
 
 const SIZES = {
   landscape: { margin: 220, pitch: 155, length: 1050 },
@@ -21,6 +23,8 @@ const SIZES = {
 
 export const yardLength = (orientation: Orientation) => SIZES[orientation].length;
 export const bayWidth = (orientation: Orientation) => SIZES[orientation].pitch - 8;
+/** Onde fica a cancela, na saída para a rua. */
+export const gateAt = (orientation: Orientation) => SIZES[orientation].margin + 4.5 * SIZES[orientation].pitch + 30;
 
 /** Posição da vaga: as cinco primeiras de um lado da rua, as outras do outro. */
 export function bayOf(index: number, orientation: Orientation) {
@@ -99,4 +103,25 @@ export function route(index: number, from: Place, to: Place, orientation: Orient
     });
   });
   return { duration: clock, frames: frames.map(({ time, ...pose }) => ({ ...pose, offset: time / clock })) };
+}
+
+/** O aluguel foi recusado: o carro vai até a cancela, que não abre, e volta de ré para a vaga. */
+export function turnedAway(index: number, orientation: Orientation): { frames: Frame[]; duration: number } {
+  const { frames, duration: usual } = route(index, 'bay', 'street', orientation);
+  const duration = usual * 0.72; // está com pressa
+  const along = ({ x, y }: Pose) => (orientation === 'landscape' ? x : y);
+  const limit = gateAt(orientation) - NOSE;
+  const beyond = frames.findIndex((frame) => along(frame) > limit);
+  const [before, after] = [frames[beyond - 1], frames[beyond]];
+  const t = (limit - along(before)) / (along(after) - along(before));
+  const mix = (key: keyof Frame) => before[key] + (after[key] - before[key]) * t;
+  const out = [...frames.slice(0, beyond), { x: mix('x'), y: mix('y'), angle: mix('angle'), offset: mix('offset') }];
+
+  const arrival = out.at(-1)!.offset * duration;
+  const total = arrival + REFUSED_MS + arrival * 1.35; // de ré, mais devagar
+  const timed = [
+    ...out.map(({ offset, ...pose }) => ({ ...pose, time: offset * duration })),
+    ...[...out].reverse().map(({ offset, ...pose }) => ({ ...pose, time: total - offset * duration * 1.35 })),
+  ];
+  return { duration: total, frames: timed.map(({ time, ...pose }) => ({ ...pose, offset: time / total })) };
 }

@@ -13,6 +13,9 @@ interface DemoEngine {
 
 const { api, central = 'https://gabrielcoruja.github.io/garagem-central/' } = window.GARAGEM ?? {};
 
+/** Desafio do portfólio: "?desafio" no endereço, só na demonstração. */
+export const isDare = !api && new URLSearchParams(window.location.search).has('desafio');
+
 /** Sem endereço de API, os quatro sistemas rodam no navegador, com as mesmas rotas e regras. */
 let engine: Promise<DemoEngine> | undefined;
 const demo = () => {
