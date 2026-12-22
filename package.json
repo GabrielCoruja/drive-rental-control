@@ -1,0 +1,19 @@
+{
+  "name": "garagem-central",
+  "version": "1.0.0",
+  "private": true,
+  "description": "O ponto de encontro da Garagem Coruja: contratos das mensagens, painel da coruja, demonstração no navegador e Docker com os quatro sistemas",
+  "type": "module",
+  "license": "MIT",
+  "author": "Gabriel Dalseco",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test testes/*.test.js"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
+  }
+}

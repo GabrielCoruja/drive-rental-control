@@ -1,0 +1,416 @@
+asyncapi: 3.0.0
+info:
+  title: Garagem Coruja
+  version: 1.0.0
+  description: |
+    Mensagens trocadas entre Locadora, Oficina, Loja e Encontros pelo RabbitMQ.
+    Cada sistema publica no exchange garage.events (topic) usando o tipo da mensagem como chave,
+    e lê a própria fila. Depois de 3 tentativas sem sucesso, a mensagem vai para a fila de erros.
+servers:
+  docker:
+    host: localhost:5672
+    protocol: amqp
+    description: RabbitMQ do docker compose
+defaultContentType: application/json
+channels:
+  rentalStarted:
+    address: rental.started
+    description: A Locadora entregou a chave.
+    messages:
+      rentalStarted:
+        $ref: '#/components/messages/rentalStarted'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: garage.events
+          type: topic
+          durable: true
+  rentalFinished:
+    address: rental.finished
+    description: O carro voltou para a Locadora, com a quilometragem.
+    messages:
+      rentalFinished:
+        $ref: '#/components/messages/rentalFinished'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: garage.events
+          type: topic
+          durable: true
+  carReserved:
+    address: car.reserved
+    description: A Locadora separou um carro para uma inscrição.
+    messages:
+      carReserved:
+        $ref: '#/components/messages/carReserved'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: garage.events
+          type: topic
+          durable: true
+  carUnavailable:
+    address: car.unavailable
+    description: Não há carro livre na data da inscrição.
+    messages:
+      carUnavailable:
+        $ref: '#/components/messages/carUnavailable'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: garage.events
+          type: topic
+          durable: true
+  maintenanceOpened:
+    address: maintenance.opened
+    description: A Oficina abriu uma revisão: o carro sai da frota.
+    messages:
+      maintenanceOpened:
+        $ref: '#/components/messages/maintenanceOpened'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: garage.events
+          type: topic
+          durable: true
+  maintenanceFinished:
+    address: maintenance.finished
+    description: A revisão terminou: o carro volta para a frota.
+    messages:
+      maintenanceFinished:
+        $ref: '#/components/messages/maintenanceFinished'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: garage.events
+          type: topic
+          durable: true
+  stockReserved:
+    address: stock.reserved
+    description: A Oficina separou todas as peças do pedido.
+    messages:
+      stockReserved:
+        $ref: '#/components/messages/stockReserved'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: garage.events
+          type: topic
+          durable: true
+  stockRejected:
+    address: stock.rejected
+    description: Faltou peça: nada foi separado.
+    messages:
+      stockRejected:
+        $ref: '#/components/messages/stockRejected'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: garage.events
+          type: topic
+          durable: true
+  stockChanged:
+    address: stock.changed
+    description: O estoque destas peças mudou.
+    messages:
+      stockChanged:
+        $ref: '#/components/messages/stockChanged'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: garage.events
+          type: topic
+          durable: true
+  orderCreated:
+    address: order.created
+    description: A Loja recebeu um pedido e espera o estoque.
+    messages:
+      orderCreated:
+        $ref: '#/components/messages/orderCreated'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: garage.events
+          type: topic
+          durable: true
+  orderCancelled:
+    address: order.cancelled
+    description: O pedido foi cancelado: as peças separadas devem voltar.
+    messages:
+      orderCancelled:
+        $ref: '#/components/messages/orderCancelled'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: garage.events
+          type: topic
+          durable: true
+  registrationCreated:
+    address: registration.created
+    description: Alguém se inscreveu em um encontro, com ou sem pedido de carro.
+    messages:
+      registrationCreated:
+        $ref: '#/components/messages/registrationCreated'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: garage.events
+          type: topic
+          durable: true
+  registrationCancelled:
+    address: registration.cancelled
+    description: A inscrição foi cancelada: a reserva do carro deve cair.
+    messages:
+      registrationCancelled:
+        $ref: '#/components/messages/registrationCancelled'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: garage.events
+          type: topic
+          durable: true
+operations:
+  rentalPublishesRentalStarted:
+    action: send
+    channel:
+      $ref: '#/channels/rentalStarted'
+    summary: Locadora publica
+  rentalPublishesRentalFinished:
+    action: send
+    channel:
+      $ref: '#/channels/rentalFinished'
+    summary: Locadora publica
+  rentalPublishesCarReserved:
+    action: send
+    channel:
+      $ref: '#/channels/carReserved'
+    summary: Locadora publica
+  rentalPublishesCarUnavailable:
+    action: send
+    channel:
+      $ref: '#/channels/carUnavailable'
+    summary: Locadora publica
+  workshopPublishesMaintenanceOpened:
+    action: send
+    channel:
+      $ref: '#/channels/maintenanceOpened'
+    summary: Oficina publica
+  workshopPublishesMaintenanceFinished:
+    action: send
+    channel:
+      $ref: '#/channels/maintenanceFinished'
+    summary: Oficina publica
+  workshopPublishesStockReserved:
+    action: send
+    channel:
+      $ref: '#/channels/stockReserved'
+    summary: Oficina publica
+  workshopPublishesStockRejected:
+    action: send
+    channel:
+      $ref: '#/channels/stockRejected'
+    summary: Oficina publica
+  workshopPublishesStockChanged:
+    action: send
+    channel:
+      $ref: '#/channels/stockChanged'
+    summary: Oficina publica
+  storePublishesOrderCreated:
+    action: send
+    channel:
+      $ref: '#/channels/orderCreated'
+    summary: Loja publica
+  storePublishesOrderCancelled:
+    action: send
+    channel:
+      $ref: '#/channels/orderCancelled'
+    summary: Loja publica
+  meetsPublishesRegistrationCreated:
+    action: send
+    channel:
+      $ref: '#/channels/registrationCreated'
+    summary: Encontros publica
+  meetsPublishesRegistrationCancelled:
+    action: send
+    channel:
+      $ref: '#/channels/registrationCancelled'
+    summary: Encontros publica
+  rentalReadsMaintenanceOpened:
+    action: receive
+    channel:
+      $ref: '#/channels/maintenanceOpened'
+    summary: Locadora lê na fila rental.inbox
+  rentalReadsMaintenanceFinished:
+    action: receive
+    channel:
+      $ref: '#/channels/maintenanceFinished'
+    summary: Locadora lê na fila rental.inbox
+  rentalReadsRegistrationCreated:
+    action: receive
+    channel:
+      $ref: '#/channels/registrationCreated'
+    summary: Locadora lê na fila rental.inbox
+  rentalReadsRegistrationCancelled:
+    action: receive
+    channel:
+      $ref: '#/channels/registrationCancelled'
+    summary: Locadora lê na fila rental.inbox
+  workshopReadsOrderCreated:
+    action: receive
+    channel:
+      $ref: '#/channels/orderCreated'
+    summary: Oficina lê na fila workshop.inbox
+  workshopReadsOrderCancelled:
+    action: receive
+    channel:
+      $ref: '#/channels/orderCancelled'
+    summary: Oficina lê na fila workshop.inbox
+  workshopReadsRentalFinished:
+    action: receive
+    channel:
+      $ref: '#/channels/rentalFinished'
+    summary: Oficina lê na fila workshop.inbox
+  storeReadsStockReserved:
+    action: receive
+    channel:
+      $ref: '#/channels/stockReserved'
+    summary: Loja lê na fila store.inbox
+  storeReadsStockRejected:
+    action: receive
+    channel:
+      $ref: '#/channels/stockRejected'
+    summary: Loja lê na fila store.inbox
+  storeReadsStockChanged:
+    action: receive
+    channel:
+      $ref: '#/channels/stockChanged'
+    summary: Loja lê na fila store.inbox
+  meetsReadsCarReserved:
+    action: receive
+    channel:
+      $ref: '#/channels/carReserved'
+    summary: Encontros lê na fila meets.inbox
+  meetsReadsCarUnavailable:
+    action: receive
+    channel:
+      $ref: '#/channels/carUnavailable'
+    summary: Encontros lê na fila meets.inbox
+components:
+  messages:
+    rentalStarted:
+      name: rental.started
+      summary: A Locadora entregou a chave.
+      contentType: application/cloudevents+json
+      payload:
+        schemaFormat: application/schema+json;version=draft-2020-12
+        schema:
+          $ref: 'eventos.schema.json#/$defs/rental.started'
+    rentalFinished:
+      name: rental.finished
+      summary: O carro voltou para a Locadora, com a quilometragem.
+      contentType: application/cloudevents+json
+      payload:
+        schemaFormat: application/schema+json;version=draft-2020-12
+        schema:
+          $ref: 'eventos.schema.json#/$defs/rental.finished'
+    carReserved:
+      name: car.reserved
+      summary: A Locadora separou um carro para uma inscrição.
+      contentType: application/cloudevents+json
+      payload:
+        schemaFormat: application/schema+json;version=draft-2020-12
+        schema:
+          $ref: 'eventos.schema.json#/$defs/car.reserved'
+    carUnavailable:
+      name: car.unavailable
+      summary: Não há carro livre na data da inscrição.
+      contentType: application/cloudevents+json
+      payload:
+        schemaFormat: application/schema+json;version=draft-2020-12
+        schema:
+          $ref: 'eventos.schema.json#/$defs/car.unavailable'
+    maintenanceOpened:
+      name: maintenance.opened
+      summary: A Oficina abriu uma revisão: o carro sai da frota.
+      contentType: application/cloudevents+json
+      payload:
+        schemaFormat: application/schema+json;version=draft-2020-12
+        schema:
+          $ref: 'eventos.schema.json#/$defs/maintenance.opened'
+    maintenanceFinished:
+      name: maintenance.finished
+      summary: A revisão terminou: o carro volta para a frota.
+      contentType: application/cloudevents+json
+      payload:
+        schemaFormat: application/schema+json;version=draft-2020-12
+        schema:
+          $ref: 'eventos.schema.json#/$defs/maintenance.finished'
+    stockReserved:
+      name: stock.reserved
+      summary: A Oficina separou todas as peças do pedido.
+      contentType: application/cloudevents+json
+      payload:
+        schemaFormat: application/schema+json;version=draft-2020-12
+        schema:
+          $ref: 'eventos.schema.json#/$defs/stock.reserved'
+    stockRejected:
+      name: stock.rejected
+      summary: Faltou peça: nada foi separado.
+      contentType: application/cloudevents+json
+      payload:
+        schemaFormat: application/schema+json;version=draft-2020-12
+        schema:
+          $ref: 'eventos.schema.json#/$defs/stock.rejected'
+    stockChanged:
+      name: stock.changed
+      summary: O estoque destas peças mudou.
+      contentType: application/cloudevents+json
+      payload:
+        schemaFormat: application/schema+json;version=draft-2020-12
+        schema:
+          $ref: 'eventos.schema.json#/$defs/stock.changed'
+    orderCreated:
+      name: order.created
+      summary: A Loja recebeu um pedido e espera o estoque.
+      contentType: application/cloudevents+json
+      payload:
+        schemaFormat: application/schema+json;version=draft-2020-12
+        schema:
+          $ref: 'eventos.schema.json#/$defs/order.created'
+    orderCancelled:
+      name: order.cancelled
+      summary: O pedido foi cancelado: as peças separadas devem voltar.
+      contentType: application/cloudevents+json
+      payload:
+        schemaFormat: application/schema+json;version=draft-2020-12
+        schema:
+          $ref: 'eventos.schema.json#/$defs/order.cancelled'
+    registrationCreated:
+      name: registration.created
+      summary: Alguém se inscreveu em um encontro, com ou sem pedido de carro.
+      contentType: application/cloudevents+json
+      payload:
+        schemaFormat: application/schema+json;version=draft-2020-12
+        schema:
+          $ref: 'eventos.schema.json#/$defs/registration.created'
+    registrationCancelled:
+      name: registration.cancelled
+      summary: A inscrição foi cancelada: a reserva do carro deve cair.
+      contentType: application/cloudevents+json
+      payload:
+        schemaFormat: application/schema+json;version=draft-2020-12
+        schema:
+          $ref: 'eventos.schema.json#/$defs/registration.cancelled'
