@@ -130,53 +130,50 @@ export function createBroker(services, { storage = safeStorage(), travel = TRAVE
     return result;
   }
 
-  /** Entrega no máximo uma mensagem por sistema, na ordem de chegada. Devolve true se algo mudou. */
+  /** Entrega no máximo uma mensagem por sistema, na ordem de chegada. */
   function step(state) {
     const now = clock();
-    let changed = false;
     SYSTEMS.filter((name) => state.power[name]).forEach((name) => {
       const service = services[name];
-      if (service.pending?.(state[name], now)) { run(state, name, service.tick); changed = true; }
-      const [entry] = state.queues[name];
-      if (!entry || entry.readyAt > now) return;
-      changed = true;
+      if (service.pending?.(state[name], now)) run(state, name, service.tick);
+      const position = state.queues[name].findIndex((item) => item.readyAt <= now);
+      if (position < 0) return;
+      const [entry] = state.queues[name].splice(position, 1);
       const message = state.messages.find((item) => item.id === entry.id);
       const target = message?.to.find((item) => item.name === name);
-      if (!message) { state.queues[name].shift(); return; }
+      if (!message) return;
       const backup = JSON.stringify(state[name]);
       entry.attempts += 1;
       target.attempts = entry.attempts;
       target.at = new Date(now).toISOString();
       try {
         run(state, name, (context) => service.consumes[message.type](context, message.data), message.correlationid);
-        state.queues[name].shift();
         target.status = 'done';
         delete target.error;
       } catch (error) {
         state[name] = JSON.parse(backup); // a transação do sistema volta atrás
         target.error = error.message;
         if (entry.attempts >= MAX_ATTEMPTS) {
-          state.queues[name].shift();
           state.dead[name].push({ id: entry.id });
           target.status = 'dead';
         } else {
-          entry.readyAt = now + travel * entry.attempts;
+          // Vai para o fim da fila e espera um pouco. As outras mensagens não ficam presas atrás dela.
+          state.queues[name].push({ ...entry, readyAt: now + travel * 2 });
           target.status = 'retrying';
         }
       }
     });
-    return changed;
   }
 
   const hasWork = (state) => {
     const now = clock();
     return SYSTEMS.some((name) => state.power[name]
-      && ((state.queues[name][0] && state.queues[name][0].readyAt <= now) || services[name].pending?.(state[name], now)));
+      && (state.queues[name].some((entry) => entry.readyAt <= now) || services[name].pending?.(state[name], now)));
   };
 
+  /** Um passo da fila. Não faz nada, nem trava as outras abas, quando não há o que entregar. */
   async function pump() {
-    if (!hasWork(load())) return false;
-    return transaction(step);
+    if (hasWork(load())) await transaction(step);
   }
 
   // ---------- Pedidos HTTP ----------

@@ -93,10 +93,11 @@ function onOrderCancelled({ own, publish }, { orderId }) {
   announce(own, publish, withdrawal.items);
 }
 
-function onRentalFinished({ own, now, publish }, { licensePlateId, carName, odometerKm }) {
+function onRentalFinished({ own, now, publish }, { licensePlateId, carName, distanceKm, odometerKm }) {
   let car = own.fleet.find((item) => item.licensePlateId === licensePlateId);
   if (!car) {
-    car = { licensePlateId, carName, odometerKm, lastMaintenanceKm: Math.floor(odometerKm / MAINTENANCE_INTERVAL) * MAINTENANCE_INTERVAL };
+    const before = odometerKm - distanceKm; // carro novo na frota: conta a partir da última marca de 10.000 km
+    car = { licensePlateId, carName, odometerKm, lastMaintenanceKm: Math.floor(before / MAINTENANCE_INTERVAL) * MAINTENANCE_INTERVAL };
     own.fleet.push(car);
   }
   car.odometerKm = Math.max(car.odometerKm, odometerKm);
