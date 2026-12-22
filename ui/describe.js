@@ -4,10 +4,14 @@
 export const SYSTEM_NAME = { rental: 'Locadora', workshop: 'Oficina', store: 'Loja', meets: 'Encontros' };
 export const CATEGORY_NAME = { compact: 'compacto', sedan: 'sedã', coupe: 'cupê', van: 'van', round: 'redondinho' };
 
+// Uma e várias
 const PART_NAME = {
-  'BAT-MOD': 'módulo de bateria', 'MOT-120': 'motor elétrico', 'CHG-CBL': 'cabo de recarga', 'LGT-LED': 'farol de LED',
-  'BRK-PAD': 'jogo de pastilhas', 'BRK-DSC': 'disco de freio', 'CLN-FLD': 'fluido de arrefecimento', 'CAB-FLT': 'filtro de cabine',
-  'WHL-15': 'roda aro 15', 'SUS-KIT': 'par de amortecedores', 'STW-35': 'volante', 'KEY-OWL': 'chaveiro da coruja',
+  'BAT-MOD': ['módulo de bateria', 'módulos de bateria'], 'MOT-120': ['motor elétrico', 'motores elétricos'],
+  'CHG-CBL': ['cabo de recarga', 'cabos de recarga'], 'LGT-LED': ['farol de LED', 'faróis de LED'],
+  'BRK-PAD': ['jogo de pastilhas', 'jogos de pastilhas'], 'BRK-DSC': ['disco de freio', 'discos de freio'],
+  'CLN-FLD': ['fluido de arrefecimento', 'fluidos de arrefecimento'], 'CAB-FLT': ['filtro de cabine', 'filtros de cabine'],
+  'WHL-15': ['roda aro 15', 'rodas aro 15'], 'SUS-KIT': ['par de amortecedores', 'pares de amortecedores'],
+  'STW-35': ['volante', 'volantes'], 'KEY-OWL': ['chaveiro da coruja', 'chaveiros da coruja'],
 };
 // Como a gente fala: a Kombi e a Brasília, o Fusca e o Opala.
 const FEMININE = new Set(['Kombi', 'Brasilia']);
@@ -19,9 +23,9 @@ const shortDate = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'sho
 export const km = (value) => `${number.format(value)} km`;
 export const carName = (name) => SPELLING[name] ?? name;
 export const theCar = (name) => `${FEMININE.has(name) ? 'a' : 'o'} ${carName(name)}`;
-export const partName = (sku) => PART_NAME[sku] ?? sku;
+export const partName = (sku, quantity = 1) => PART_NAME[sku]?.[quantity === 1 ? 0 : 1] ?? sku;
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
-const parts = (items) => items.map(({ sku, quantity }) => `${quantity} ${partName(sku)}`).join(', ');
+const parts = (items) => items.map(({ sku, quantity }) => `${quantity} ${partName(sku, quantity)}`).join(', ');
 const date = (iso) => shortDate.format(new Date(`${iso}T12:00:00Z`)).replace('.', '');
 const firstName = (name) => name.split(' ')[0];
 
