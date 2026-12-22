@@ -63,6 +63,7 @@ class GarageBar extends HTMLElement {
           details { display: none; }
         }
         @media (max-width: 480px) { .brand span { display: none; } .end { gap: 12px; } .row { gap: 10px 12px; } }
+        @media (max-width: 380px) { .long { display: none; } }
       </style>
       <div class="bar"><div class="row">
         <a class="brand" href="${links.central}">${EYES}<span>Garagem Coruja</span></a>
@@ -70,7 +71,7 @@ class GarageBar extends HTMLElement {
         <nav id="systems" aria-label="Sistemas da garagem"><ul>${Object.keys(SYSTEM_NAME).map(item).join('')}</ul></nav>
         <div class="end">
           ${isDemo ? `<details><summary>Demonstração</summary><div class="note"><p>Os servidores e a fila desta página estão simulados no seu navegador. Abra dois sistemas em abas diferentes e veja um reagir ao outro.</p><p>As regras e as mensagens são as mesmas do código. <a href="${repository(current)}">Ver no GitHub</a></p></div></details>` : ''}
-          <a class="central" href="${links.central}" ${current === 'central' ? 'aria-current="page"' : ''}><span>Central da coruja</span><span class="count"><span class="led" aria-hidden="true">00</span></span></a>
+          <a class="central" href="${links.central}" ${current === 'central' ? 'aria-current="page"' : ''}><span>Central<span class="long"> da coruja</span></span><span class="count"><span class="led" aria-hidden="true">00</span></span></a>
         </div>
       </div></div>`;
     const menu = this.shadowRoot.querySelector('.menu');
@@ -109,7 +110,7 @@ class OwlMail extends HTMLElement {
         h2 { margin: 0; font: 600 1.125rem/1.1 var(--fonte-titulo); letter-spacing: -.015em; }
         a.more { margin-left: auto; font: 500 .9375rem/1.2 var(--fonte-texto); text-underline-offset: .3em; white-space: nowrap; }
         ol { margin: 0; padding: 0; list-style: none; }
-        li { display: grid; grid-template-columns: 78px 1fr auto; gap: 2px 14px; align-items: baseline; padding: 13px 22px; border-top: 1px solid rgb(160 185 255 / .14); font: 400 .9688rem/1.4 var(--fonte-texto); }
+        li { display: grid; grid-template-columns: 96px 1fr auto; gap: 2px 14px; align-items: baseline; padding: 13px 22px; border-top: 1px solid rgb(160 185 255 / .14); font: 400 .9688rem/1.4 var(--fonte-texto); }
         li.new { animation: arrive 1.2s ease-out; }
         @keyframes arrive { from { background: rgb(255 165 31 / .34); } }
         .way { color: #93a3d6; font-size: .875rem; }
