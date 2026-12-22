@@ -34,17 +34,20 @@
 
       const chosen = new URLSearchParams(location.search);
       const names = Object.keys(SYSTEM_NAME);
+      // Ao lado da Loja, a Oficina abre nas gavetas: é onde o estoque baixa a cada venda
+      const address = (name, neighbor) => links[name] + (name === 'workshop' && neighbor === 'store' ? '#gavetas' : '');
       const sides = [['a', 'store'], ['b', 'workshop']].map(([key, usual]) => ({ key, name: names.includes(chosen.get(key)) ? chosen.get(key) : usual }));
-      document.querySelector('main').innerHTML = sides.map(({ key, name }) => `
+      document.querySelector('main').innerHTML = sides.map(({ key, name }, index) => `
         <section aria-label="Lado ${key === 'a' ? 'esquerdo' : 'direito'}">
           <fieldset class="seletor"><legend class="so-leitor">Sistema deste lado</legend>
             ${names.map((item) => `<label><input type="radio" name="${key}" value="${item}" ${item === name ? 'checked' : ''} /><span>${SYSTEM_NAME[item]}</span></label>`).join('')}
           </fieldset>
-          <iframe title="${SYSTEM_NAME[name]}" src="${links[name]}"></iframe>
+          <iframe title="${SYSTEM_NAME[name]}" src="${address(name, sides[1 - index].name)}"></iframe>
         </section>`).join('');
       document.addEventListener('change', ({ target }) => {
         const frame = target.closest('section').querySelector('iframe');
-        frame.src = links[target.value];
+        const neighbor = document.querySelector(`input[name="${target.name === 'a' ? 'b' : 'a'}"]:checked`).value;
+        frame.src = address(target.value, neighbor);
         frame.title = SYSTEM_NAME[target.value];
         chosen.set(target.name, target.value);
         history.replaceState(null, '', `?${chosen}`);
